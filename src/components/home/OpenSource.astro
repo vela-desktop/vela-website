@@ -41,9 +41,10 @@ const channels = [
   },
   {
     kind: 'Support',
-    name: 'Patreon',
-    href: LINKS.patreon,
-    text: 'Fund Vela’s development and get a members-only journal from behind the scenes. Vela itself stays free, with every feature.',
+    name: 'Support Vela',
+    href: LINKS.support,
+    external: false,
+    text: 'Help fund development, testing and infrastructure through GitHub Sponsors, Patreon, Liberapay or Buy Me a Coffee. Every feature stays free.',
   },
 ];
 ---
@@ -140,10 +141,15 @@ const channels = [
         {
           channels.map((channel) => (
             <li>
-              <a class="channel" href={channel.href} rel="noopener">
+              <a class="channel" href={channel.href} rel={channel.external === false ? undefined : 'noopener'}>
                 <span class="channel__kind label">{channel.kind}</span>
                 <span class="channel__name">
-                  {channel.name} <span class="arrow arrow--ne" aria-hidden="true">↗</span>
+                  {channel.name}{' '}
+                  {channel.external === false ? (
+                    <span class="arrow" aria-hidden="true">→</span>
+                  ) : (
+                    <span class="arrow arrow--ne" aria-hidden="true">↗</span>
+                  )}
                 </span>
                 <span class="channel__text">{channel.text}</span>
               </a>

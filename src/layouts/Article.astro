@@ -158,6 +158,7 @@ const alternates = [post, ...translations].map((entry) => ({ lang: entry.lang ??
         {updatedDate && <>{ui.lastUpdated(formatDate(updatedDate, lang))}{' '}</>}
         {ui.follow[0]}<a href={feedUrl(lang)}>{ui.follow[1]}</a>{ui.follow[2]}
         <a href={LINKS.repo} rel="noopener">{ui.follow[3]}</a>{ui.follow[4]}
+        {ui.support[0]}<a href={LINKS.support} hreflang="en">{ui.support[1]}</a>{ui.support[2]}
       </p>
 
       <p class="article__discuss">

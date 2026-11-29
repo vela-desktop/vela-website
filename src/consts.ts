@@ -79,6 +79,10 @@ export const LINKS = {
   readme: `${REPO}#readme`,
   install: '/install/',
   help: '/help/',
+  support: '/support/',
+  githubSponsors: 'https://github.com/sponsors/BrandoDev',
+  liberapay: 'https://liberapay.com/Vela',
+  buyMeACoffee: 'https://buymeacoffee.com/velade',
   trailer: '/trailer/',
   build: `${REPO}#build-from-source`,
   roadmap: `${REPO}/blob/main/docs/roadmap.md`,
@@ -121,6 +125,7 @@ export const NAV = [
   { label: 'Blog', href: '/blog/', from: 'phone' },
   { label: 'Community', href: '/#community', from: 'tablet' },
   { label: 'Help Vela', href: '/help/', from: 'tablet' },
+  { label: 'Fund Vela', href: LINKS.support, from: 'wide' },
 ] as const;
 
 /**
