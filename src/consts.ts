@@ -125,7 +125,7 @@ export const NAV = [
   { label: 'Blog', href: '/blog/', from: 'phone' },
   { label: 'Community', href: '/#community', from: 'tablet' },
   { label: 'Help Vela', href: '/help/', from: 'tablet' },
-  { label: 'Support Vela', href: LINKS.support, from: 'desktop' },
+  { label: 'Fund Vela', href: LINKS.support, from: 'wide' },
 ] as const;
 
 /**

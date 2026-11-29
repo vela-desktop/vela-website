@@ -75,6 +75,8 @@ export const UI = {
       'star on GitHub',
       ' helps others find Vela.',
     ],
+    // " To help fund its development, support Vela."
+    support: [' To help fund its development, ', 'support Vela', '.'],
     moreEntries: 'More entries',
     previous: 'Previous entry',
     next: 'Next entry',
@@ -162,6 +164,8 @@ export const UI = {
       'stella su GitHub',
       ' aiuta altre persone a trovare Vela.',
     ],
+    // The support page is in English only.
+    support: [' Per finanziarne lo sviluppo, puoi ', 'sostenere Vela', ' (pagina in inglese).'],
     moreEntries: 'Altri articoli',
     previous: 'Articolo precedente',
     next: 'Articolo successivo',

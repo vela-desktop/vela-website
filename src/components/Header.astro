@@ -216,6 +216,13 @@ const starCount = await stars();
     flex: none;
   }
 
+  /* Below this, seven links and GitHub no longer fit on one line. */
+  @media (max-width: 72rem) {
+    .nav__item--wide {
+      display: none;
+    }
+  }
+
   /* Below this, six links and GitHub no longer fit on one line. */
   @media (max-width: 62rem) {
     .nav__item--desktop {
