@@ -43,7 +43,7 @@ Today, {listOf(DISTROS)}, with signed Beta packages and an updater, `vela-update
 
 ### Which GPUs does it work with?
 
-Any GPU with a {SUPPORT.vulkan} driver: {SUPPORT.drivers}. Vela is developed on an AMD Radeon RX 9070 XT, and that's where it's tested the most; its GPU test suites also run on an NVIDIA RTX GPU before every release, and on an Intel one in experimental CI. The <a href={LINKS.hardware}>hardware coverage</a> page says exactly what has been verified on the others.
+A GPU whose driver offers {SUPPORT.vulkan}, along with the DRM and dma-buf features Vela's renderer relies on: {SUPPORT.drivers}. Vela is developed on an AMD Radeon RX 9070 XT, and that's where it's tested the most; its GPU test suites also run on an NVIDIA RTX GPU before every release, and on an Intel one in experimental CI. The <a href={LINKS.hardware}>hardware coverage</a> page says exactly what has been verified on the others.
 
 ### Which CPUs does it need?
 
@@ -75,7 +75,7 @@ Qt and KDE apps follow Vela's light and dark modes and accent colors, and so do 
 
 ### Which apps go well with Vela?
 
-Vela brings its own file manager and settings, and for the rest I recommend KDE apps: KWallet for saved passwords, Kate, the calculator, and Konsole, the default terminal (Super+Enter), which *Settings → Apps → Default apps* can change. GTK and other Qt apps work just as well; use whatever you prefer.
+Vela brings its own file manager and settings, and for the rest I recommend KDE apps: KWallet for saved passwords, Kate, the calculator, and Konsole, or any other terminal you like: Super+Enter opens your preferred one, which *Settings → Apps → Default apps* sets. GTK and other Qt apps work just as well; use whatever you prefer.
 
 ## Using Vela
 
@@ -101,7 +101,7 @@ The compositor restarts on its own and your Qt and KDE apps reconnect to it. If 
 
 ### How do I update it?
 
-From *Settings → System → Updates*: Vela checks once a day, or as often as you set there, sends a notification when a new version is out, and installs it with **Install now**. In a terminal, it's `vela-update`. On the Beta channel you get each new release, prebuilt and verified; on Experimental, the latest commit on `main`, built on your machine. The last three versions stay cached, so you can go back if an update causes trouble. The [install page](/install/#updating) has the details.
+From *Settings → System → Updates*: Vela checks once a day, or as often as you set there, sends a notification when a new version is out, and installs it with **Install now**. In a terminal, it's `vela-update`. On the Beta channel you get each new release, prebuilt and verified; on Experimental, the latest commit on `main`, built on your machine. The last three versions stay cached, so you can go back if an update causes trouble. Coming from 0.1.x, update once by hand: the updater in those releases can't see 0.2. The [install page](/install/#updating) has the details and the command.
 
 ## Getting involved
 
@@ -123,4 +123,4 @@ Testing on your hardware and reporting what you find is already a big help; [Hel
 
 ### What's coming next?
 
-Fixes to the 0.2 beta as 0.2.x releases, then touch, pen, input methods, an on-screen keyboard and experimental HDR in 0.3. The [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md) has the rest, and the [journal](/blog/) follows the work as it happens.
+Fixes to the 0.2 beta as 0.2.x releases, then touch, pen, input methods and an on-screen keyboard, planned for 0.3. Experimental HDR is a candidate for the same release, but it can ship later: the two don't depend on each other. The [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md) has the rest, and the [journal](/blog/) follows the work as it happens.
