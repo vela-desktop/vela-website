@@ -4,7 +4,7 @@ title: "Install Vela"
 seoTitle: "Install Vela, a modern Linux desktop environment"
 description: "Try Vela in a window on your current desktop, or install it and pick it at the login screen."
 label: "Get started"
-updated: 2026-11-22
+updated: 2026-12-01
 ---
 
 import Aside from '../components/mdx/Aside.astro';
@@ -23,6 +23,7 @@ Vela is beta software. You can use it every day, and every release passes the fu
 ## What you need
 
 - **A GPU with {SUPPORT.vulkan}.** {SUPPORT.drivers}.
+- **An {SUPPORT.cpu} CPU** ({SUPPORT.cpuDetail}). From Vela 0.2, the packages need it, and the session checks it before starting. What counts is the instruction set, not the CPU's age, and it's independent of the GPU: <a href={LINKS.cpuBaseline}>the details</a>.
 - **A login screen that lists Wayland sessions**, such as SDDM or Plasma Login.
 - **The usual Linux services** for the features that need them: NetworkManager for Wi‑Fi, BlueZ for Bluetooth, PipeWire and WirePlumber for sound, UDisks2 for drives, xdg-desktop-portal for screen sharing, and Xwayland for X11 apps and games.
 
@@ -102,12 +103,20 @@ On Ubuntu, Experimental always builds Vela on your machine: `vela-update` instal
 Log out, pick **Vela** on the login screen, and log in. A few things to know:
 
 - **Super** opens Start, **Super+Tab** opens Task View, **Super+arrows** snap windows, and **Super+A**, **Super+N** and **Super+V** open quick settings, notifications and clipboard history.
-- The interface speaks **English and Italian**. Switch it in *Settings → Time & language*. It changes right away.
+- The interface speaks **English, Italian and Brazilian Portuguese**, and follows the system's language until you pick one. Switch it in *Settings → Time & language*. It changes right away.
 - If the compositor crashes, it restarts on its own and your apps reconnect. If the screen was locked, it comes back locked.
 
 ## Updating
 
-*Settings → System → Updates* shows whether an update is available and what's new: a Beta release's notes, or Experimental's commits. Vela checks by itself once a day, never on a metered connection, and sends a notification when there's something new. **Install now** runs `vela-update` in a terminal, where the package manager asks for your password. When it's done, sign out and back in to use the new version.
+*Settings → System → Updates* shows whether an update is available and what's new: a Beta release's notes, or Experimental's commits. Vela checks by itself once a day, or as often as you choose there, from every 6 hours to once a week. It never checks on a metered connection, and sends a notification when there's something new. **Install now** runs `vela-update` in a terminal, where the package manager asks for your password. When it's done, sign out and back in to use the new version.
+
+<Aside title="Updating from Vela 0.1.x">
+  The updater in Vela 0.1.0, 0.1.1 and 0.1.2 doesn't see 0.2 or later releases, so neither Settings nor `vela-update` will offer them. Update once from a fresh checkout of Vela, in a folder without a `vela` directory; it still verifies the package before installing it:
+
+  <BetaCommands />
+
+  After that, updates appear in Settings as usual.
+</Aside>
 
 From a terminal, it's the same command:
 
@@ -131,7 +140,7 @@ sudo apt-get install --allow-downgrades --reinstall ~/.cache/vela-update/package
 
 ## If something goes wrong
 
-Run `vela-report`. It builds a ZIP with your description and the diagnostics you choose to include, shows you every file before exporting, and uploads nothing. Then [open an issue](https://github.com/vela-desktop/vela/issues) and attach it. From a TTY or over SSH, use `vela-report --cli`.
+Run `vela-report`, or open it from *Settings → System → About*. After a crash Vela recovered from, a notification offers to start it, with the time and category already filled in. It builds a ZIP with your description and the diagnostics you choose to include, shows you every file before exporting, and uploads nothing. Then [open an issue](https://github.com/vela-desktop/vela/issues) and attach it: it also writes the issue's text for you to paste. From a TTY or over SSH, use `vela-report --cli`.
 
 Every report helps, especially from hardware other than the development machine.
 
@@ -153,7 +162,7 @@ A nested session is great for exploring, but it can't tell you whether Vela work
 
 ## Other distributions
 
-Other distributions will be supported in the future. Until then, you can build Vela from source on any distribution that ships {SUPPORT.wlroots}, although it isn't officially supported there yet, and there's no updater: you rebuild by hand. You need CMake 3.22 or newer, Ninja, a C17 and C++20 compiler, {SUPPORT.wlroots}, Qt 6.7 or newer with its Linguist tools, LayerShellQt, Vulkan headers and loader, `glslc`, GBM, libdrm, FreeType, HarfBuzz, Fontconfig and PAM. librsvg is optional: it draws app icons in the title bar.
+Other distributions will be supported in the future. Until then, you can build Vela from source on any distribution that ships {SUPPORT.wlroots}, although it isn't officially supported there yet, and there's no updater: you rebuild by hand. You need CMake 3.22 or newer, Ninja, a C17 and C++20 compiler, {SUPPORT.wlroots}, Qt 6.7 or newer with its Linguist tools, LayerShellQt, Vulkan headers and loader, `glslc`, GBM, libdrm, FreeType, HarfBuzz, Fontconfig, PAM and Python 3.13 or newer. librsvg is optional: it draws app icons in the title bar.
 
 On other **Fedora** releases, for example:
 
@@ -166,7 +175,8 @@ sudo dnf install git cmake ninja-build gcc gcc-c++ pkgconf-pkg-config \
     vulkan-headers vulkan-loader-devel glslc freetype-devel harfbuzz-devel \
     fontconfig-devel pam-devel polkit-devel librsvg2-devel cairo-devel \
     zlib-devel gtest-devel python3 python3-numpy python3-pillow shared-mime-info \
-    pipewire-devel wireplumber-devel pipewire pipewire-utils wireplumber
+    pipewire-devel wireplumber-devel pipewire pipewire-utils wireplumber \
+    systemd-devel xdg-utils
 ```
 
 The developer guide also has the package list for [openSUSE Tumbleweed](https://github.com/vela-desktop/vela/blob/main/docs/development.md#distribution-dependencies). That one is experimental: it isn't checked by CI yet.

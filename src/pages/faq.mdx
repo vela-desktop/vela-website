@@ -1,9 +1,9 @@
 ---
 layout: ../layouts/Page.astro
 title: "Questions and answers"
-description: "What Vela is, how it relates to KDE Plasma, which distributions and GPUs it runs on, and how to try it, in short answers."
+description: "What Vela is, how it relates to KDE Plasma, which distributions, CPUs and GPUs it runs on, and how to try it, in short answers."
 label: "FAQ"
-updated: 2026-11-29
+updated: 2026-12-01
 schema: faq
 ---
 
@@ -23,9 +23,9 @@ Because much of what makes a desktop feel modern happens underneath the theme: w
 
 ### Is it based on KDE Plasma?
 
-No. The compositor, the heart of any desktop, is Vela's own, and so are the renderer, the shell, Files and Settings. Building a whole desktop environment is a huge undertaking, so Vela borrows a few smaller pieces from KDE to lighten the load: the KDE wallet, icon themes and color schemes. That's also why Qt and KDE apps look and behave as they do in Plasma, and why Chrome, Brave and VS Code keep their saved logins.
+No. The compositor, the heart of any desktop, is Vela's own, and so are the renderer, the shell, Files and Settings. Building a whole desktop environment is a huge undertaking, so Vela borrows a few smaller pieces from KDE to lighten the load: icon themes, color schemes, and KWallet for saved passwords (GNOME Keyring works too). That's also why Qt and KDE apps look and behave as they do in Plasma, and why Chrome, Brave and VS Code keep their saved logins.
 
-Vela is moving away from those pieces one at a time. The polkit agent and Bluetooth are already its own, and since 0.1 neither the KDE portal nor Plasma Workspace is required: dialogs go through the GTK portal, screenshots and screen sharing through the wlr one. A portal of Vela's own is on the roadmap for 0.3. The goal is for Vela to be fully independent, but KDE apps will stay its recommended companions for a long time.
+Vela is moving away from those pieces one at a time. The polkit agent and Bluetooth are already its own, and since 0.1 neither the KDE portal nor Plasma Workspace is required: dialogs go through the GTK portal, screenshots and screen sharing through the wlr one. A portal of Vela's own is on the roadmap. The goal is for Vela to be fully independent, but KDE apps will stay its recommended companions for a long time.
 
 ### Is it ready for daily use?
 
@@ -43,7 +43,11 @@ Today, {listOf(DISTROS)}, with signed Beta packages and an updater, `vela-update
 
 ### Which GPUs does it work with?
 
-Any GPU with a {SUPPORT.vulkan} driver: {SUPPORT.drivers}. Vela is developed on an AMD Radeon RX 9070 XT, and that's where it's tested the most; its GPU test suites also run on an NVIDIA GeForce RTX 4070 Laptop GPU. The <a href={LINKS.hardware}>hardware coverage</a> page says exactly what has been verified on the others.
+Any GPU with a {SUPPORT.vulkan} driver: {SUPPORT.drivers}. Vela is developed on an AMD Radeon RX 9070 XT, and that's where it's tested the most; its GPU test suites also run on an NVIDIA RTX GPU before every release, and on an Intel one in experimental CI. The <a href={LINKS.hardware}>hardware coverage</a> page says exactly what has been verified on the others.
+
+### Which CPUs does it need?
+
+From Vela 0.2, an {SUPPORT.cpu} one: {SUPPORT.cpuDetail}. Some older CPUs have it and some newer entry-level ones don't, so check the instruction set, not the date. The session checks it before starting, and on a CPU without it, it stops with a clear message in `~/.local/state/vela/vela.log` instead of crashing. The CPU and GPU requirements are independent: a new graphics card doesn't make an older CPU qualify. The <a href={LINKS.cpuBaseline}>hardware coverage</a> page has the details.
 
 ### Does it work with NVIDIA?
 
@@ -51,7 +55,7 @@ Yes, with {SUPPORT.nvidiaDriver}. Vela has NVIDIA-specific handling, its GPU tes
 
 ### Can I run it in a virtual machine?
 
-With GPU passthrough, yes: to Vela, it's a real GPU. With a virtual GPU, not yet: on virtio-gpu with Venus, Vela starts Vulkan but crashes on its first frame, while sharing a buffer with the host. [#19](https://github.com/vela-desktop/vela/pull/19) has tracing to find out where and why, and a step-by-step diagnostic guide, on a branch kept for this investigation, but the cause is still unknown. If you're looking for a first contribution, this is a great one.
+Yes, experimentally since 0.2, and you don't need GPU passthrough: QEMU/KVM with virtio-gpu and Venus gives the guest Vulkan through the host's GPU, which stays available to your desktop. A full session, nested and at the login screen, has been verified on a Fedora 44 KDE guest; other setups haven't been tested yet. The <a href={LINKS.virtualMachines}>virtual machine guide</a> explains the setup, step by step. A VM with only OpenGL (VirGL), QXL or a basic framebuffer can't run Vela. With GPU passthrough, it works as on a real computer.
 
 ### Does it run on X11?
 
@@ -71,7 +75,7 @@ Qt and KDE apps follow Vela's light and dark modes and accent colors, and so do 
 
 ### Which apps go well with Vela?
 
-Vela brings its own file manager and settings, and for the rest I recommend KDE apps: KWallet for saved passwords, Kate, the calculator, and Konsole, Vela's terminal for now (Super+Enter). GTK and other Qt apps work just as well; use whatever you prefer.
+Vela brings its own file manager and settings, and for the rest I recommend KDE apps: KWallet for saved passwords, Kate, the calculator, and Konsole, the default terminal (Super+Enter), which *Settings → Apps → Default apps* can change. GTK and other Qt apps work just as well; use whatever you prefer.
 
 ## Using Vela
 
@@ -81,7 +85,7 @@ Yes. Vela can run in a window inside your current Wayland desktop, without insta
 
 ### Can I customize it?
 
-Some things already: light and dark modes, wallpaper, accent colors, and the taskbar's alignment. The priority is good defaults first, but customization will be part of Vela, including something like KDE's themes. [On customization](/blog/about-customization/) explains the plan.
+Yes, since 0.2. *Settings → Personalization* applies a whole theme in one click, with Undo: Vela Official, Vela Floating, Window Glass and Vela Expressive, inspired by Material 3 Expressive, are included, and the taskbar, Start, and quick settings each have styles of their own. The accent can follow your wallpaper or be any color, the taskbar can sit on any edge of the screen, and the system font, icon theme and cursor are shared with KDE and Qt apps. Your own themes go in `~/.config/vela/themes/`. [On customization](/blog/about-customization/) explains the thinking behind it.
 
 ### Is there a tiling mode?
 
@@ -89,7 +93,7 @@ Not today. Vela has snap layouts, Snap Assist and virtual desktops, but no tilin
 
 ### Which languages does it speak?
 
-English and Italian, switched live in *Settings → Time & language*. More languages are on the [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md).
+English, Italian and Brazilian Portuguese, switched live in *Settings → Time & language*, or taken from the system's language. More languages are on the [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md).
 
 ### What happens if it crashes?
 
@@ -97,13 +101,13 @@ The compositor restarts on its own and your Qt and KDE apps reconnect to it. If 
 
 ### How do I update it?
 
-From *Settings → System → Updates*: Vela checks once a day, sends a notification when a new version is out, and installs it with **Install now**. In a terminal, it's `vela-update`. On the Beta channel you get each new release, prebuilt and verified; on Experimental, the latest commit on `main`, built on your machine. The last three versions stay cached, so you can go back if an update causes trouble. The [install page](/install/#updating) has the details.
+From *Settings → System → Updates*: Vela checks once a day, or as often as you set there, sends a notification when a new version is out, and installs it with **Install now**. In a terminal, it's `vela-update`. On the Beta channel you get each new release, prebuilt and verified; on Experimental, the latest commit on `main`, built on your machine. The last three versions stay cached, so you can go back if an update causes trouble. The [install page](/install/#updating) has the details.
 
 ## Getting involved
 
 ### I found a bug. What should I do?
 
-Run `vela-report`. It collects the diagnostics you choose, lets you review every file, and uploads nothing. Then [open an issue](https://github.com/vela-desktop/vela/issues) and attach the ZIP it made.
+Run `vela-report`, or open it from *Settings → System → About*; after a crash Vela recovered from, a notification offers it too. It collects the diagnostics you choose, lets you review every file, and uploads nothing. Then [open an issue](https://github.com/vela-desktop/vela/issues) and attach the ZIP it made.
 
 ### Where can I talk to other Vela users?
 
@@ -119,4 +123,4 @@ Testing on your hardware and reporting what you find is already a big help; [Hel
 
 ### What's coming next?
 
-Fixes to the 0.1 beta as 0.1.x releases, then touch, pen, input methods and an on-screen keyboard in 0.2. The [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md) has the rest, and the [journal](/blog/) follows the work as it happens.
+Fixes to the 0.2 beta as 0.2.x releases, then touch, pen, input methods, an on-screen keyboard and experimental HDR in 0.3. The [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md) has the rest, and the [journal](/blog/) follows the work as it happens.
