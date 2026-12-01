@@ -1,6 +1,6 @@
 ---
-import start from '../../assets/screenshots/start.webp';
-import startCrop from '../../assets/screenshots/start-menu-crop.webp';
+import start from '../../assets/screenshots/v0.2/start.webp';
+import startCrop from '../../assets/screenshots/v0.2/start-menu-crop.webp';
 import wallpaper from '../../assets/brand/vela-wallpaper.svg?url';
 import { pictureSources, fallbackSrc } from '../../lib/images';
 import { LINKS, SITE, SUPPORT, listOf } from '../../consts';
@@ -92,7 +92,7 @@ const specs = [
           {sources.map((s) => <source type={s.type} srcset={s.srcset} media={s.media} sizes="(max-width: 40rem) 100vw, (max-width: 90rem) 94vw, 1344px" />)}
           <img
             src={fallback}
-            alt="The Vela desktop: the Start menu, with app search and pinned apps, open over the Files window, above a centered taskbar."
+            alt="The Vela desktop: the Start menu, with a search field for apps, settings and windows, pinned apps and an alphabetical list of all apps, open above a centered taskbar."
             width="1920"
             height="1080"
             loading="eager"
@@ -106,23 +106,23 @@ const specs = [
           <span class="callout__line"></span>
           <span class="callout__text">
             <span class="callout__title">Start</span>
-            Instant search, pinned apps, keyboard navigation
+            Pinned apps, all apps from A to Z, keyboard navigation
           </span>
         </div>
-        <div class="callout callout--left" style="--x: 19.3%; --y: 58%; --len: 2.5;" aria-hidden="true">
+        <div class="callout callout--left" style="--x: 33.4%; --y: 33.6%; --len: 8;" aria-hidden="true">
           <span class="callout__dot"></span>
           <span class="callout__line"></span>
           <span class="callout__text">
-            <span class="callout__title">Files</span>
-            Tabs, breadcrumbs and previews
+            <span class="callout__title">Search</span>
+            Apps, settings, open windows and calculations
           </span>
         </div>
       </div>
     </div>
     <figcaption class="hero__caption">
       <span class="label">Fig. 01</span>
-      Unretouched screenshot: the Start menu over Files. The interface is shown in Italian, one of
-      the two languages Vela ships with.
+      Unretouched screenshot of Vela 0.2: the Start menu, with its search, pinned apps and the
+      list of all apps.
     </figcaption>
   </figure>
 

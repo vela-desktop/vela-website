@@ -2,13 +2,15 @@
 import { Picture } from 'astro:assets';
 import SectionLabel from '../SectionLabel.astro';
 import Compare from './Compare.astro';
-import snap from '../../assets/screenshots/snap.webp';
-import snapLayouts from '../../assets/screenshots/snap-layouts.webp';
-import taskView from '../../assets/screenshots/task-view.webp';
-import altTab from '../../assets/screenshots/alt-tab-crop.webp';
-import panels from '../../assets/screenshots/panels.webp';
-import contextMenu from '../../assets/screenshots/context-menu.webp';
-import lock from '../../assets/screenshots/lock.webp';
+import snap from '../../assets/screenshots/v0.2/snap.webp';
+import snapLayouts from '../../assets/screenshots/v0.2/snap-layouts.webp';
+import taskView from '../../assets/screenshots/v0.2/task-view.webp';
+import altTab from '../../assets/screenshots/v0.2/alt-tab-crop.webp';
+import panels from '../../assets/screenshots/v0.2/panels.webp';
+import contextMenu from '../../assets/screenshots/v0.2/context-menu.webp';
+import lock from '../../assets/screenshots/v0.2/lock.webp';
+import themes from '../../assets/screenshots/v0.2/themes.webp';
+import expressive from '../../assets/screenshots/v0.2/expressive.webp';
 
 const fmt: ('avif' | 'webp')[] = ['avif', 'webp'];
 const wide = [640, 960, 1280, 1600, 1920];
@@ -31,7 +33,7 @@ const shell = [
     <p class="desktop__lede" data-reveal style="--reveal-delay: 80ms">
       A coherent shell, polished motion, snap layouts, virtual desktops, quick settings,
       notifications and a file manager — built together, rather than gathered from unrelated
-      utilities.
+      utilities, and dressed in one click by themes like Vela Expressive.
     </p>
   </header>
 
@@ -99,7 +101,7 @@ const shell = [
           fallbackFormat="webp"
           widths={wide}
           sizes="(max-width: 64rem) 94vw, 64vw"
-          alt="Task View: previews of three windows above a row of two virtual desktops and a button to add a new one."
+          alt="Task View: previews of two windows above a row of two virtual desktops and a button to add a new one."
         />
       </div>
     </figure>
@@ -110,7 +112,7 @@ const shell = [
           src={altTab}
           formats={fmt}
           fallbackFormat="webp"
-          widths={[446, 892]}
+          widths={[432, 864]}
           sizes="(max-width: 64rem) 94vw, 46vw"
           alt="The Alt+Tab switcher with live previews of three windows, the middle one selected."
         />
@@ -140,6 +142,48 @@ const shell = [
     </div>
   </article>
 
+  <!-- C2. Themes -->
+  <article class="themes container--wide" aria-labelledby="themes-title">
+    <figure class="themes__main" data-reveal="focus">
+      <div class="shot">
+        <Picture
+          src={themes}
+          formats={fmt}
+          fallbackFormat="webp"
+          widths={[600, 900, 1200]}
+          sizes="(max-width: 64rem) 94vw, 58vw"
+          alt="Settings, Personalization, Themes: Vela Official in use, with Vela Expressive, Vela Floating and Window Glass beside it, and a style for the taskbar, Start and quick settings."
+        />
+      </div>
+    </figure>
+    <div class="themes__text" data-reveal>
+      <p class="label label--accent">Themes</p>
+      <h3 id="themes-title" class="feature-title">A new look in one click, and&nbsp;Undo.</h3>
+      <p>
+        Vela Official, Vela Floating, Window Glass and Vela Expressive come with Vela, and the
+        taskbar, Start and quick settings each have styles of their own. The accent can follow
+        your wallpaper, and the font, icons and cursor are shared with KDE and Qt apps. Your own
+        themes go in <code>~/.config/vela/themes/</code>.
+      </p>
+    </div>
+    <figure class="themes__detail" data-reveal>
+      <div class="shot">
+        <Picture
+          src={expressive}
+          formats={fmt}
+          fallbackFormat="webp"
+          widths={[600, 1200]}
+          sizes="(max-width: 64rem) 80vw, 46vw"
+          alt="Quick settings in Vela Expressive, with tonal pill-shaped tiles above a floating taskbar."
+        />
+      </div>
+      <figcaption class="caption">
+        <strong>Vela Expressive</strong>, inspired by Material 3 Expressive: tonal colors from the
+        wallpaper, round shapes and lively motion.
+      </figcaption>
+    </figure>
+  </article>
+
   <!-- D. The shell -->
   <article class="shell container--wide" aria-labelledby="shell-title">
     <figure class="shell__panels" data-reveal="focus">
@@ -148,9 +192,9 @@ const shell = [
           src={panels}
           formats={fmt}
           fallbackFormat="webp"
-          widths={[440, 880]}
+          widths={[443, 886]}
           sizes="(max-width: 48rem) 94vw, 40vw"
-          alt="Quick settings with Wi-Fi, Bluetooth, airplane mode and volume, next to the notification center with three notifications and a calendar."
+          alt="Quick settings with Wi-Fi, Bluetooth, airplane mode, energy saver, Night light, accessibility and volume, next to the notification center with three notifications and a calendar."
         />
       </div>
     </figure>
@@ -192,12 +236,12 @@ const shell = [
             fallbackFormat="webp"
             widths={[400, 800]}
             sizes="(max-width: 48rem) 94vw, 30vw"
-            alt="The desktop context menu, with View, Sort by, Refresh, New, display settings, Personalize and Open in Terminal."
+            alt="The desktop context menu, with View, Sort by, Refresh, New, Display settings, Personalize, Open in Terminal and View Disk Usage Statistics, an entry added by an app."
           />
         </div>
         <figcaption class="caption">
-          <strong>Context menus</strong> with a compact primary view; KDE service menus wait under
-          “Show more options”.
+          <strong>Context menus</strong> with the entries apps add right in the menu, and Settings to
+          hide the ones you never use.
         </figcaption>
       </figure>
     </div>
@@ -354,6 +398,37 @@ const shell = [
   }
 
   .tasks__switcher .caption {
+    max-width: 30rem;
+  }
+
+  /* ── C2. Themes ── */
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-xl);
+    margin-top: var(--space-section);
+  }
+
+  .themes__main {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+  }
+
+  .themes__text {
+    grid-column: 9 / -1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .themes__detail {
+    grid-column: 6 / span 6;
+    grid-row: 2;
+    margin-top: calc(var(--space-3xl) * -1);
+    z-index: 1;
+  }
+
+  .themes__detail .caption {
     max-width: 30rem;
   }
 
@@ -553,6 +628,21 @@ const shell = [
       grid-column: 1 / -1;
     }
 
+    .themes__main,
+    .themes__text {
+      grid-column: 1 / -1;
+    }
+
+    .themes__text {
+      grid-row: 2;
+    }
+
+    .themes__detail {
+      grid-column: 3 / -1;
+      grid-row: 3;
+      margin-top: 0;
+    }
+
     .session__text {
       position: static;
       margin-top: calc(var(--space-3xl) * -1);
@@ -576,6 +666,10 @@ const shell = [
   }
 
   @media (max-width: 40rem) {
+    .themes__detail {
+      grid-column: 1 / -1;
+    }
+
     .snap__detail {
       grid-column: 2 / -1;
       margin-top: calc(var(--space-xl) * -1);

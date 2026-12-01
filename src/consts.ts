@@ -43,6 +43,10 @@ const REPO = 'https://github.com/vela-desktop/vela';
  */
 const NVIDIA_DRIVER = 'the proprietary driver 570 or newer';
 export const SUPPORT = {
+  /** The CPU baseline of the official packages, from Vela 0.2. */
+  cpu: 'x86-64-v3',
+  /** What it means in practice, as a phrase. */
+  cpuDetail: 'AVX2, FMA and BMI1/2, roughly 2017-generation CPUs and newer',
   vulkan: 'Vulkan 1.4',
   /** The drivers that provide it, as a phrase: "AMD or Intel with …, or NVK". */
   drivers: `AMD or Intel with Mesa 25.0 or newer, NVIDIA with ${NVIDIA_DRIVER}, or NVK`,
@@ -105,6 +109,8 @@ export const LINKS = {
   rendererDoc: `${REPO}/blob/main/docs/renderer.md`,
   license: `${REPO}/blob/main/LICENSE`,
   hardware: `${REPO}/blob/main/docs/hardware.md`,
+  cpuBaseline: `${REPO}/blob/main/docs/hardware.md#cpu-baseline-x86-64-v3`,
+  virtualMachines: `${REPO}/blob/main/docs/virtual-machines.md`,
   website: 'https://github.com/vela-desktop/vela-website',
   rss: '/rss.xml',
   faq: '/faq/',
@@ -136,9 +142,9 @@ export const NAV = [
 export const ROADMAP_NEXT = [
   'Touch, pen and tablet mode',
   'An on-screen keyboard and input methods',
-  'Screen recording and text recognition in the snipping tool',
-  'Start search across files and settings, and an emoji picker',
+  'Experimental HDR',
+  'An editor for Vela’s shortcuts, and an emoji picker',
+  'A coordinated visual redesign',
   'Vela’s own portal',
-  'HDR and color management',
   'More languages',
 ] as const;
