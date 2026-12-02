@@ -1,0 +1,115 @@
+---
+title: "Vela 0.2 is out: the second beta"
+seoTitle: "Vela 0.2, the second beta: themes, new Start, keyboard, Vulkan shell and Venus VMs"
+description: "Vela 0.2 brings themes and Vela Expressive, a new Start menu, keyboard settings, a Vulkan shell, Snap security, Brazilian Portuguese and Venus VMs."
+pubDate: 2026-12-02T02:00:00+01:00
+draft: false
+tags: ["Release"]
+release: "0.2.0"
+writtenIn: it
+---
+
+import Aside from '../../components/mdx/Aside.astro';
+import Figure from '../../components/mdx/Figure.astro';
+import Video from '../../components/mdx/Video.astro';
+import trailer from '../../assets/videos/vela-0-2/trailer-1080p.webm';
+import trailerMp4 from '../../assets/videos/vela-0-2/trailer-1080p.mp4';
+import trailer4k from '../../assets/videos/vela-0-2/trailer-2160p.webm';
+import trailer4kMp4 from '../../assets/videos/vela-0-2/trailer-2160p.mp4';
+import trailerPoster from '../../assets/videos/vela-0-2/trailer.webp';
+import start from '../../assets/screenshots/v0.2/start.webp';
+import themes from '../../assets/screenshots/v0.2/themes.webp';
+import expressive from '../../assets/screenshots/v0.2/expressive.webp';
+import contextMenu from '../../assets/screenshots/v0.2/context-menu.webp';
+
+**Vela 0.2, the second beta, is out!** 🎉 It's been exactly one month since [0.1](/blog/vela-0-1/), and in that time the desktop has taken a much bigger leap than I had planned for.
+
+In the 0.1 announcement I wrote that 0.2 would focus on touch, pen input, an on-screen keyboard and input methods. Things turned out differently, for two specific reasons. The first is that a small community has grown around Vela and started asking for very concrete things — themes, customization, keyboard settings, the taskbar, the Start menu. All of them were already on the plan, so they didn't change Vela's direction, but they did change the order of priorities. The second is that, using Vela every day as my only desktop, I ran into several things that needed fixing or rethinking before anything else: everyday friction that mattered more than touch support. That moves to 0.3, and in the meantime 0.2 brings all of this.
+
+<Video webm={trailer} mp4={trailerMp4} codecs="av01.0.09M.08" quality="1080p"
+  qualities={[{ quality: '4K', webm: trailer4k, codecs: 'av01.0.13M.08', mp4: trailer4kMp4, mp4Codecs: 'hvc1.1.6.L153.B0' }]}
+  autoplay={false} poster={trailerPoster} width="wide"
+  label="The Vela 0.2 trailer, recorded live on Vela: the desktop, themes, the updated shell, and the release's closing card.">The Vela 0.2 trailer, recorded live on Vela. [Watch it on its own page](/trailer/).</Video>
+
+## Themes, customization and a more polished shell
+
+I already hinted at some of these changes in [Vela is bigger than it looks](/blog/bigger-than-it-looks/), and in 0.2 they all land together on the Beta channel, polished and ready to use:
+
+- **One-click themes, with Undo.** From *Settings → Personalization → Themes*, you can change how the desktop looks in a single click. Four themes ship with Vela: **Vela Official**, **Vela Floating**, **Window Glass** (created by `@Lowell137`) and **Vela Expressive**, inspired by Material 3 Expressive, with tonal colors pulled from your wallpaper or accent color, rounded shapes, livelier motion, notifications grouped by app and a matching lock screen. The taskbar, Start and quick settings also have styles of their own, and custom themes go in `~/.config/vela/themes/` ([theme files guide](https://github.com/vela-desktop/vela/blob/v0.2.0/docs/configuration.md#theme-files)).
+- **System font, icons and cursors shared with KDE and Qt.** Also under *Personalization → Themes*, you can pick the system font, the icon theme, and the cursor theme and size — or reset to the system defaults. Changes apply right away to title bars, the pointer, Vela's apps and running KDE apps (GTK 3 and X11 apps get the cursor too), without needing Plasma or `kwriteconfig6`, building on work by `@Madvith-d`. The accent color can also follow your wallpaper or any HEX color, and switching between light and dark mode no longer overwrites your chosen icon theme in KDE's settings.
+
+<Figure src={themes} width="wide" alt="Settings open on Personalization › Themes: at the top, the active Vela Official theme with style rows for the taskbar, Start menu and quick settings; below, the four included themes: Vela Official, Vela Expressive, Vela Floating and Window Glass." caption="The theme gallery in Settings, with separate styles for the taskbar, Start and quick settings." />
+
+<Figure src={expressive} width="wide" alt="Vela Expressive's quick settings panel open over Files, with tonal pill-shaped tiles, the volume slider and a floating taskbar at the bottom." caption="Vela Expressive in action: tonal colors, rounded shapes and a floating taskbar." />
+
+- **A redesigned Start menu.** Search ignores accents and case, forgives typos, matches initials and command names, learns which apps you open most often (you can clear that from *Settings → Start*) and also finds Settings pages, open windows, calculations and unit conversions. *All apps* is now a list with an alphabet index along its side, where you can hide individual apps, tell apart apps with the same name and spot newly installed ones. Pinned apps can be reordered by dragging, the power menu adds *Lock* and *Hibernate* alongside shortcuts to Settings, Files and your folders, and every part of Start can be reached from the keyboard.
+
+<Figure src={start} width="wide" alt="Vela 0.2's new Start menu open over the desktop: a search bar for apps, settings and windows, a grid of pinned apps, an All apps list with an alphabet index on the right, and shortcuts to Settings, Files and Power at the bottom." caption="Vela 0.2's new Start menu: search, pinned apps, an alphabetical list, and quick access to folders and Settings." />
+
+- **A taskbar on any edge, packed with everyday details.** The taskbar can now sit at the bottom, top, left or right of the screen (*Settings → Personalization → Taskbar*). It filters windows by desktop and display, opens keyboard-navigable previews on click and adds `Super+1–9`, attention indicators, app badges and progress bars, drag-to-pin and drag-to-raise, and a tray drawer configured icon by icon. You can also choose what the clock shows (date, seconds, 12 or 24 hours, notification count), pick the Start button icon (the sail, your distribution's logo or a picture), and hide Start's pinned apps or desktop icons.
+- **Clean context menus.** Goodbye to "Show more options": the entries apps add (KDE service menus) live right in the main menu, and *Settings → Personalization → Context menu* lets you hide the ones you don't use, menu by menu. Commands get monochrome icons, the window menu can move a window to another desktop, and *Run* (`Win+R`) is gone along with a few legacy entries that pointed to often-missing KDE tools.
+
+<Figure src={contextMenu} alt="The desktop context menu in Vela 0.2: View, Sort by, Refresh, New, Display settings, Personalize, Open in Terminal and View Disk Usage Statistics, an entry added by an app, all in a single menu with monochrome icons." caption="The desktop context menu: one menu, no &quot;Show more options&quot;, with app entries right where you expect them." />
+
+## Keyboard, shortcuts and everyday use
+
+This is one of the areas where using Vela all day made the biggest difference:
+
+- **A dedicated *Keyboard* section in Settings**, split into *Layouts*, *Typing* and *Custom shortcuts*. Adding a layout lists every layout on the system — including EurKEY, APL, the phonetic alphabet and your own XKB rules — searchable by name, language or country, with up to four active layouts. Before adding one (or for any layout already added), Settings draws the keyboard (ISO, ANSI, JIS or ABNT2) with every level's characters and gives you a test field, dead keys and Compose included, without changing your current layout. Vela no longer inherits its layout from KDE's settings.
+- **Typing, Caps Lock and Num Lock.** You can remap Caps Lock (Ctrl, Esc, Backspace or disabled), pick a Compose key, swap Ctrl and Alt or Alt and Win, make the numeric keypad always type digits and choose Num Lock's state at startup (on, off or as it was at the end of the last session). Caps Lock and Num Lock are now shared across all keyboards and no longer turn off when switching layouts; the lock screen warns you when Caps Lock is on, there's an optional on-screen indicator, and you can disable opening Start with the Win key alone while keeping all `Win+...` shortcuts working.
+- **Custom shortcuts and exact modifiers.** Under *Settings → Keyboard → Custom shortcuts* you can record your own key combinations to launch an app, run a command or open a file or link. Shortcut modifiers are now matched strictly — so `Win+Shift+E` and `Win+Shift+L` stay free for apps — letters follow the active layout (including AZERTY, Russian and Greek) and `Print` on its own opens the Snipping Tool.
+- **Smarter multi-monitor behavior.** Start, quick settings, the notification center, Task View, clipboard history, Alt+Tab, the volume indicator and Caps Lock alerts now open on the display you're working on (the focused window's, or the pointer's), not always on the primary one. Display layouts also prevent overlapping monitors and close gaps when a monitor is unplugged.
+- **Laptops and battery.** Closing the lid with an external display connected turns off the built-in panel and restores it when you reopen it (leaving suspend to your system's `logind` policy). The battery icon finally reflects the real charge instead of always looking nearly full, *Settings → System → Power* says "Fully charged" once full, and low or critical battery alerts now cover both the PC and peripherals such as mice, keyboards and headsets.
+- **Default terminal and screen sharing.** *Settings → Apps → Default apps* lets you pick the terminal used by `Super+Enter` and updates, with `xdg-terminal-exec` packaged alongside. While an app shares or records the screen, the taskbar shows which app is capturing what and automatically turns on *Do Not Disturb* for ordinary notifications (critical ones still get through; you can turn this off in *Settings → System → Notifications*). Right-clicking a notification dismisses it right away.
+- **Brazilian Portuguese.** Alongside English and Italian, the entire Vela interface (shell, Files, Settings, lock screen and authorization prompt) now speaks Brazilian Portuguese, thanks to `@arthurlozano`.
+
+## Under the hood: Vulkan, less memory and security
+
+There was also plenty of invisible work that you feel as you use the desktop:
+
+- **The shell now renders with Vulkan.** The shell draws with Vulkan too, just like the [compositor](/blog/own-renderer/), instead of OpenGL, without interfering with the graphics settings inherited by the apps you launch.
+- **Less memory used by the shell.** Clipboard images keep a preview sized for the screen, large notification images are scaled down, tray icons and hidden panels hold less, and a panel hidden for 10 seconds hands its graphics memory back. Clipboard history also keeps its scroll position and selection when the list changes.
+- **Snap and compositor security.** Strict and devmode Snap apps now sit behind the same compositor security boundary as Flatpak apps: they can't use session-wide privileges (screen capture, clipboard, window, output or command-socket access) just by connecting through the regular Wayland socket, while classic snaps remain unsandboxed. An app can no longer freeze the session by passing file paths or special files as a window icon name, notifications keep only safe markup and reject malformed images, and only real credential programs get the system prompt's slot above full-screen windows.
+- **Visual polish and stability.** Cleaner window titles (no more clipped tails on letters like a leading "j", and pixel-aligned motion at fractional scales), finer dithering on dark blurred panels, properly colored file and folder icons in Files and on the desktop with Breeze at intermediate sizes, and several fixes across the lock screen and IPC.
+- **Vela Report when you actually need it.** After a crash Vela recovers from, a notification immediately offers to create a report with the time and category already filled in. *Vela Report* is now also available from *Settings → System → About*, adds new categories (Display, Audio, Bluetooth, Screen sharing), can include crash stack traces after a separate confirmation and generates the issue text ready to paste on GitHub.
+
+## Virtual machines, distributions and requirements
+
+- **Experimental virtual machines with Venus.** Starting with this release you can try Vela in a QEMU/KVM virtual machine using `virtio-gpu` and Vulkan Venus, without GPU passthrough: your GPU stays available to the host. It's still experimental — verified on a Fedora 44 KDE guest — but it's the easiest way to take Vela for a spin without touching your setup ([virtual machines guide](https://github.com/vela-desktop/vela/blob/main/docs/virtual-machines.md)).
+- **Packages for Arch, Fedora 44 and 45, Ubuntu 26.10.** The Fedora and Ubuntu packages now pull in the portal backends they need, so file choosers in sandboxed apps, screenshots and screen sharing work out of the box after a normal install.
+- **An `x86-64-v3` CPU.** From 0.2, the official packages require an `x86-64-v3` CPU (AVX2, FMA and BMI1/2 — roughly 2017-generation CPUs and newer, though what counts is the instruction set, not the year). The session checks this before starting and stops with a clear message in the log instead of crashing ([details](https://github.com/vela-desktop/vela/blob/main/docs/hardware.md#cpu-baseline-x86-64-v3)).
+
+On the hardware side, the picture is gradually widening: I develop Vela every day on a Radeon RX 9070 XT, the GPU test suites run on an NVIDIA RTX before every release, and they now run on an Intel GPU in experimental CI too. On laptops we've made real progress, thanks in large part to `@juan-giovanolli`'s testing, though the advice stays the same as in 0.1: go ahead and use it, while keeping another desktop ready at the login screen for the days when something goes wrong.
+
+<Aside title="What you need">
+  Arch Linux and derivatives (CachyOS, EndeavourOS), Fedora 44 and 45 or Ubuntu 26.10, with an `x86-64-v3` CPU. A GPU whose driver provides Vulkan 1.4 along with the DRM and dma-buf features the renderer relies on: AMD or Intel with Mesa 25.0 or newer, NVIDIA with the proprietary driver 570 or newer, or NVK. PipeWire and WirePlumber for sound. The [hardware coverage](https://github.com/vela-desktop/vela/blob/main/docs/hardware.md) page says exactly what has been verified and where.
+</Aside>
+
+## How to update or install
+
+<Aside title="If you're updating from Vela 0.1.x" tone="caution">
+The updater included in 0.1.0, 0.1.1 and 0.1.2 only looks for prereleases, so it won't see 0.2.0 either in Settings or with `vela-update`. You need a one-time manual update from an up-to-date clone of the repository (in a folder that doesn't already have a `vela` directory):
+
+```sh
+git clone --branch v0.2.0 https://github.com/vela-desktop/vela.git
+sh vela/packaging/vela-update --channel beta
+```
+
+It still verifies the package with Cosign before installing it. After that, updates appear in *Settings → System → Updates* as usual ([details](https://github.com/vela-desktop/vela/blob/v0.2.0/docs/release-channels.md#updating-older-beta-installations)).
+</Aside>
+
+For a **fresh install** on the Beta channel, install Cosign following the steps for your distribution in the [installation guide](/install/), then run the same two commands above and pick **Vela** at the login screen.
+
+In *Settings → System → Updates* you can now also choose how often Vela checks (from every 6 hours to every 7 days), see when the next check is scheduled, and review the packaging recipe before an update is installed.
+
+The full list of changes is in the [Vela 0.2.0 release notes](/releases/0.2.0/).
+
+## What's next, and thank you
+
+After any fixes to 0.2 (`0.2.x`), **0.3** picks back up what we moved: **touch, pen input, an on-screen keyboard and input methods** (fcitx5, IBus). **Experimental HDR** is also a candidate for 0.3, though the two don't depend on each other and HDR may ship later. The rest is in the [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md).
+
+A genuine thank you to everyone who worked on this release — `@Lowell137`, `@Madvith-d`, `@iotserver24` and `@arthurlozano` — and to everyone who tested Vela, reported bugs and shared ideas over the past month on [Discord](https://discord.gg/3xu68uqkWt), [Matrix](https://matrix.to/#/#vela:velade.org) and [GitHub](https://github.com/vela-desktop/vela/issues).
+
+If something doesn't work as it should, run `vela-report` (or open it from *Settings → System → About*), review the files it includes and attach the ZIP to a [GitHub issue](https://github.com/vela-desktop/vela/issues).
+
+Vela is free software, licensed under GPL-3.0-or-later. Try 0.2 and let me know how it goes!
