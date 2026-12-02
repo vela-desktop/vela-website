@@ -1,20 +1,24 @@
 ---
-// The Vela 0.1 trailer on a page of its own, /trailer/ and /it/trailer/: a
-// watch page, where the video is the main content, so that Google can list it
-// in video results (in a journal entry it's only an illustration of the text,
-// and Search Console reports it as "not on a watch page"). The same video
-// also opens the 0.1 entry.
+// Vela's trailers watch page, /trailer/ and /it/trailer/: the latest trailer
+// (0.2) is the main content so Google can list it in video results, and
+// earlier trailers (0.1) stay watchable right below it.
 import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Video from '../mdx/Video.astro';
 import { DEFAULT_LANG, type Lang } from '../../lib/i18n';
+import { getPosts } from '../../lib/posts';
 import { breadcrumbSchema, videoSchema } from '../../lib/schema';
 import { LINKS } from '../../consts';
-import trailer from '../../assets/videos/vela-0-1/trailer-1080p.webm';
-import trailerMp4 from '../../assets/videos/vela-0-1/trailer-1080p.mp4';
-import trailer4k from '../../assets/videos/vela-0-1/trailer-2160p.webm';
-import trailer4kMp4 from '../../assets/videos/vela-0-1/trailer-2160p.mp4';
-import trailerPoster from '../../assets/videos/vela-0-1/trailer.webp';
+import trailer02 from '../../assets/videos/vela-0-2/trailer-1080p.webm';
+import trailer02Mp4 from '../../assets/videos/vela-0-2/trailer-1080p.mp4';
+import trailer024k from '../../assets/videos/vela-0-2/trailer-2160p.webm';
+import trailer024kMp4 from '../../assets/videos/vela-0-2/trailer-2160p.mp4';
+import trailer02Poster from '../../assets/videos/vela-0-2/trailer.webp';
+import trailer01 from '../../assets/videos/vela-0-1/trailer-1080p.webm';
+import trailer01Mp4 from '../../assets/videos/vela-0-1/trailer-1080p.mp4';
+import trailer014k from '../../assets/videos/vela-0-1/trailer-2160p.webm';
+import trailer014kMp4 from '../../assets/videos/vela-0-1/trailer-2160p.mp4';
+import trailer01Poster from '../../assets/videos/vela-0-1/trailer.webp';
 import '../../styles/prose.css';
 
 interface Props {
@@ -23,44 +27,62 @@ interface Props {
 
 const { lang } = Astro.props;
 
-/** When the trailer came out, with the 0.1 entry, and how long it is. */
-const RELEASED = new Date('2026-10-31T21:00:00+01:00');
-const DURATION = 'PT1M22S';
+/** When the latest trailer (0.2) came out, and how long it is. */
+const RELEASED = new Date('2026-12-02T02:00:00+01:00');
+const DURATION = 'PT1M44S';
 
 const WORDS = {
   en: {
-    title: 'The Vela 0.1 trailer',
-    seoTitle: 'Vela 0.1 trailer: a modern Linux desktop, recorded live',
+    title: 'The Vela 0.2 trailer',
+    seoTitle: 'Vela 0.2 trailer: themes, new Start and Vulkan shell, recorded live',
     description:
-      'The trailer of Vela 0.1, the first beta: the desktop, Settings and Files, snap layouts and accent colors, recorded live on Vela. 1 minute 22 seconds.',
+      'The trailer of Vela 0.2, the second beta: themes and Vela Expressive, the redesigned Start menu, keyboard settings and the Vulkan shell, recorded live on Vela. 1 minute 44 seconds.',
     label: 'Trailer',
-    dek: 'Vela 0.1, the first beta, in a minute and a half. Everything you see was recorded live on Vela.',
+    dek: 'Vela 0.2, the second beta, in under two minutes. Everything you see was recorded live on Vela.',
     videoLabel:
-      'The Vela 0.1 trailer: the desktop, Settings and Files, snap layouts, accent colors, and the release’s closing card.',
+      'The Vela 0.2 trailer, recorded live on Vela: the desktop, themes, the updated shell, and the release’s closing card.',
     body: [
-      'The trailer goes through what 0.1 brings together: the desktop and its shell, Vela’s own Files and Settings, snap layouts, and the accent colors. Nothing in it is a mockup: it’s Vela itself, with its own compositor and Vulkan renderer.',
-      'What’s in the release, what changed since the last alpha and who it’s ready for is in the journal entry.',
+      'The trailer shows what 0.2 adds to the desktop: one-click themes including Vela Expressive, the redesigned Start menu, a more capable taskbar, keyboard customization, and a shell rendered with Vulkan — all recorded live on Vela’s own compositor and renderer.',
+      'What’s new in 0.2, why priorities shifted, and how to update from 0.1.x is in the journal entry.',
     ],
-    entryLink: 'Read about Vela 0.1',
+    entryLink: 'Read about Vela 0.2',
     installLink: 'Install Vela',
+    earlier: 'Earlier trailers',
+    v01: {
+      title: 'Vela 0.1 — the first beta',
+      meta: '31 October 2026 · 1:22',
+      videoLabel:
+        'The Vela 0.1 trailer: the desktop, Settings and Files, snap layouts, accent colors, and the release’s closing card.',
+      dek: 'The first beta trailer: the desktop and its shell, Vela’s own Files and Settings, snap layouts and accent colors, recorded live on Vela 0.1.',
+      entryLink: 'Read about Vela 0.1',
+    },
     crumbs: 'Trailer',
     home: 'Home',
   },
   it: {
-    title: 'Il trailer di Vela 0.1',
-    seoTitle: 'Trailer di Vela 0.1: un desktop Linux moderno, registrato dal vivo',
+    title: 'Il trailer di Vela 0.2',
+    seoTitle: 'Trailer di Vela 0.2: temi, nuovo Start e shell su Vulkan, registrato dal vivo',
     description:
-      'Il trailer di Vela 0.1, la prima beta: il desktop, Settings e Files, gli snap layout e i colori d’accento, registrati dal vivo su Vela. 1 minuto e 22 secondi.',
+      'Il trailer di Vela 0.2, la seconda beta: temi e Vela Expressive, il nuovo menu Start, tastiera e shell su Vulkan, registrati dal vivo su Vela. 1 minuto e 44 secondi.',
     label: 'Trailer',
-    dek: 'Vela 0.1, la prima beta, in un minuto e mezzo. Tutto quello che vedi è registrato dal vivo su Vela.',
+    dek: 'Vela 0.2, la seconda beta, in meno di due minuti. Tutto quello che vedi è registrato dal vivo su Vela.',
     videoLabel:
-      'Il trailer di Vela 0.1: il desktop, Settings e Files, gli snap layout, i colori d’accento e il cartello finale della release.',
+      'Il trailer di Vela 0.2, registrato dal vivo su Vela: il desktop, i temi, la shell rinnovata e il cartello finale della release.',
     body: [
-      'Il trailer attraversa quello che la 0.1 mette insieme: il desktop e la sua shell, Files e Settings scritte apposta per Vela, gli snap layout e i colori d’accento. Niente è un mockup: è Vela stessa, con il suo compositor e il suo renderer Vulkan.',
-      'Cosa c’è nella release, cosa è cambiato dall’ultima alpha e per chi è pronta lo trovi nell’articolo del Journal.',
+      'Il trailer mostra cosa porta la 0.2 sul desktop: i temi in un clic tra cui Vela Expressive, il nuovo menu Start, una taskbar più ricca, la personalizzazione della tastiera e la shell su Vulkan — tutto registrato dal vivo sul compositor e sul renderer di Vela.',
+      'Le novità della 0.2, perché sono cambiate le priorità e come aggiornare dalla 0.1.x sono nell’articolo del Journal.',
     ],
-    entryLink: 'Leggi l’articolo su Vela 0.1',
+    entryLink: 'Leggi l’articolo su Vela 0.2',
     installLink: 'Installa Vela',
+    earlier: 'Trailer precedenti',
+    v01: {
+      title: 'Vela 0.1 — la prima beta',
+      meta: '31 ottobre 2026 · 1:22',
+      videoLabel:
+        'Il trailer di Vela 0.1: il desktop, Settings e Files, gli snap layout, i colori d’accento e il cartello finale della release.',
+      dek: 'Il trailer della prima beta: il desktop e la sua shell, Files e Settings scritte apposta per Vela, gli snap layout e i colori d’accento, registrati dal vivo su Vela 0.1.',
+      entryLink: 'Leggi l’articolo su Vela 0.1',
+    },
     crumbs: 'Trailer',
     home: 'Home',
   },
@@ -69,19 +91,22 @@ const WORDS = {
 const words = WORDS[lang];
 const prefix = lang === DEFAULT_LANG ? '' : `/${lang}`;
 const path = `${prefix}/trailer/`;
-const entry = `${prefix}/blog/vela-0-1/`;
+const entry02 = `${prefix}/blog/vela-0-2/`;
+const entry01 = `${prefix}/blog/vela-0-1/`;
+const hasEntry02 = (await getPosts()).some((post) => post.id === 'vela-0-2');
+
 // The same still as the player's poster (src/components/mdx/Video.astro), so
 // it's one file.
-const thumbnail = await getImage({ src: trailerPoster, format: 'webp', width: Math.min(trailerPoster.width, 1920) });
+const thumbnail = await getImage({ src: trailer02Poster, format: 'webp', width: Math.min(trailer02Poster.width, 1920) });
 // Social previews are 1200×630 (src/components/Head.astro).
-const preview = await getImage({ src: trailerPoster, format: 'jpg', width: 1200, height: 630, fit: 'cover' });
+const preview = await getImage({ src: trailer02Poster, format: 'jpg', width: 1200, height: 630, fit: 'cover' });
 
 const jsonLd = [
   videoSchema({
     name: words.title,
     description: words.description,
     thumbnail: thumbnail.src,
-    contentUrl: trailerMp4,
+    contentUrl: trailer02Mp4,
     uploadDate: RELEASED,
     duration: DURATION,
     page: path,
@@ -115,23 +140,47 @@ const jsonLd = [
 
     <div class="prose watch__body">
       <Video
-        webm={trailer}
-        mp4={trailerMp4}
+        webm={trailer02}
+        mp4={trailer02Mp4}
         codecs="av01.0.09M.08"
         quality="1080p"
-        qualities={[{ quality: '4K', webm: trailer4k, codecs: 'av01.0.13M.08', mp4: trailer4kMp4, mp4Codecs: 'hvc1.1.6.L153.B0' }]}
+        qualities={[{ quality: '4K', webm: trailer024k, codecs: 'av01.0.13M.08', mp4: trailer024kMp4, mp4Codecs: 'hvc1.1.6.L153.B0' }]}
         autoplay={false}
-        poster={trailerPoster}
+        poster={trailer02Poster}
         width="wide"
         label={words.videoLabel}
       />
       <p>{words.dek}</p>
       {words.body.map((paragraph) => <p>{paragraph}</p>)}
       <p class="watch__links">
-        <a href={entry}>{words.entryLink}</a>
+        {hasEntry02 && <a href={entry02}>{words.entryLink}</a>}
         <a href={LINKS.install}>{words.installLink}</a>
       </p>
     </div>
+
+    <section class="prose watch__archive" aria-labelledby="earlier-trailers">
+      <header class="watch__archive-head" id="vela-0-1">
+        <p id="earlier-trailers" class="label">{words.earlier}</p>
+        <h2 class="watch__archive-title">{words.v01.title}</h2>
+        <p class="watch__archive-meta">{words.v01.meta}</p>
+      </header>
+
+      <Video
+        webm={trailer01}
+        mp4={trailer01Mp4}
+        codecs="av01.0.09M.08"
+        quality="1080p"
+        qualities={[{ quality: '4K', webm: trailer014k, codecs: 'av01.0.13M.08', mp4: trailer014kMp4, mp4Codecs: 'hvc1.1.6.L153.B0' }]}
+        autoplay={false}
+        poster={trailer01Poster}
+        width="wide"
+        label={words.v01.videoLabel}
+      />
+      <p>{words.v01.dek}</p>
+      <p class="watch__links">
+        <a href={entry01}>{words.v01.entryLink}</a>
+      </p>
+    </section>
   </article>
 </Base>
 
@@ -168,6 +217,34 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: var(--space-s) var(--space-l);
     font-family: var(--font-body);
-    font-size: var(--step-0);
+    font-size: var(--step--1);
+  }
+
+  .watch__archive {
+    margin-top: var(--space-3xl);
+  }
+
+  .watch__archive-head {
+    grid-column: wide;
+    padding-top: var(--space-2xl);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-height) + 2rem);
+  }
+
+  .watch__archive-title {
+    margin-top: var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-weight: 420;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .watch__archive-meta {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-label);
+    color: var(--text-faint);
   }
 </style>

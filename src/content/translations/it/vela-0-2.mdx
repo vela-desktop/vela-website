@@ -1,0 +1,112 @@
+---
+title: "Vela 0.2 è uscita: la seconda beta"
+seoTitle: "Vela 0.2, la seconda beta: temi, nuovo Start, tastiera, shell su Vulkan e VM con Venus"
+description: "Vela 0.2 è uscita: temi e Vela Expressive, nuovo Start, tastiera, shell su Vulkan, sicurezza Snap, portoghese brasiliano e VM con Venus."
+pubDate: 2026-12-02T02:00:00+01:00
+draft: false
+---
+
+import Aside from '../../../components/mdx/Aside.astro';
+import Figure from '../../../components/mdx/Figure.astro';
+import Video from '../../../components/mdx/Video.astro';
+import trailer from '../../../assets/videos/vela-0-2/trailer-1080p.webm';
+import trailerMp4 from '../../../assets/videos/vela-0-2/trailer-1080p.mp4';
+import trailer4k from '../../../assets/videos/vela-0-2/trailer-2160p.webm';
+import trailer4kMp4 from '../../../assets/videos/vela-0-2/trailer-2160p.mp4';
+import trailerPoster from '../../../assets/videos/vela-0-2/trailer.webp';
+import start from '../../../assets/screenshots/v0.2/start.webp';
+import themes from '../../../assets/screenshots/v0.2/themes.webp';
+import expressive from '../../../assets/screenshots/v0.2/expressive.webp';
+import contextMenu from '../../../assets/screenshots/v0.2/context-menu.webp';
+
+**Vela 0.2, la seconda beta, è uscita!** 🎉 È passato un mese esatto dalla [0.1](/it/blog/vela-0-1/), e nel frattempo il desktop ha fatto un salto molto più grande di quello che avevo messo in conto.
+
+Nell'annuncio della 0.1 avevo scritto che la 0.2 sarebbe stata dedicata a touch, penna, tastiera su schermo e metodi di input. Le cose sono andate diversamente, per due motivi precisi. Il primo è che attorno a Vela si è creata una piccola community che ha iniziato a chiedere cose molto concrete — temi, personalizzazione, tastiera, taskbar, menu Start. Erano tutte cose già nei piani, quindi non hanno stravolto la direzione di Vela, ma hanno cambiato l'ordine delle priorità. Il secondo è che, usando Vela tutti i giorni come unico desktop, mi sono accorto di diverse cose che andavano sistemate o ripensate prima del resto: frizioni quotidiane che contavano più del supporto touch. Quello si sposta alla 0.3, e intanto la 0.2 porta tutto questo.
+
+<Video webm={trailer} mp4={trailerMp4} codecs="av01.0.09M.08" quality="1080p"
+  qualities={[{ quality: '4K', webm: trailer4k, codecs: 'av01.0.13M.08', mp4: trailer4kMp4, mp4Codecs: 'hvc1.1.6.L153.B0' }]}
+  autoplay={false} poster={trailerPoster} width="wide"
+  label="Il trailer di Vela 0.2, registrato dal vivo su Vela: il desktop, i temi, la shell rinnovata e il cartello finale della release.">Il trailer di Vela 0.2, registrato dal vivo su Vela. [Guardalo nella sua pagina](/it/trailer/).</Video>
+
+## Temi, personalizzazione e una shell più curata
+
+Alcune di queste novità le avevo già accennate in [Vela è più grande di quanto sembri](/it/blog/bigger-than-it-looks/), ma nella 0.2 arrivano finalmente tutte insieme sul canale Beta, rifinite e pronte da usare:
+
+- **Temi in un clic, con Annulla.** Da *Settings → Personalizzazione → Temi* si cambia l'aspetto del desktop con un clic. Con Vela arrivano già quattro temi: **Vela Official**, **Vela Floating**, **Window Glass** (realizzato da `@Lowell137`) e **Vela Expressive**, ispirato a Material 3 Expressive, con colori tonali presi dallo sfondo o dal colore d'accento, forme arrotondate, animazioni più vive, notifiche raggruppate per app e schermata di blocco coordinata. Taskbar, Start e impostazioni rapide hanno anche stili indipendenti, e i temi personalizzati vanno in `~/.config/vela/themes/` ([guida ai file tema](https://github.com/vela-desktop/vela/blob/v0.2.0/docs/configuration.md#theme-files)).
+- **Font, icone e cursori condivisi con KDE e Qt.** Sempre da *Personalizzazione → Temi* si scelgono il font di sistema, il tema di icone e il tema e la dimensione del cursore — oppure si torna ai valori predefiniti. Le modifiche si applicano subito su barre del titolo, puntatore, app di Vela e app KDE già aperte (il cursore vale anche per GTK 3 e X11), senza bisogno di Plasma né di `kwriteconfig6`, partendo dal lavoro di `@Madvith-d`. Anche il colore d'accento può seguire lo sfondo o un qualsiasi codice HEX, e passare dal tema chiaro allo scuro non sovrascrive più il tema di icone nelle impostazioni di KDE.
+
+<Figure src={themes} width="wide" alt="Settings aperto su Personalization › Themes: in alto il tema in uso Vela Official con gli stili per taskbar, Start e impostazioni rapide; sotto i quattro temi inclusi: Vela Official, Vela Expressive, Vela Floating e Window Glass." caption="La galleria dei temi in Settings, con gli stili separati per taskbar, Start e impostazioni rapide." />
+
+<Figure src={expressive} width="wide" alt="Le impostazioni rapide di Vela Expressive aperte sopra Files, con pulsanti tonali a pillola, cursore del volume e la taskbar fluttuante in basso." caption="Vela Expressive in azione: colori tonali, forme arrotondate e taskbar fluttuante." />
+
+- **Un menu Start nuovo.** La ricerca ignora accenti e maiuscole, perdona qualche errore di battitura, riconosce iniziali e nomi di comando, impara quali app aprite più spesso (si può azzerare da *Settings → Start*) e trova anche pagine di Settings, finestre aperte, calcoli e conversioni di unità. *Tutte le app* diventa una lista con l'indice alfabetico a lato, dove potete nascondere singole app, distinguere quelle con lo stesso nome e vedere evidenziate le nuove installazioni. Le app fissate si riordinano trascinandole, il menu di spegnimento aggiunge *Blocca* e *Iberna* con accanto le scorciatoie a Settings, Files e alle proprie cartelle, e ogni parte di Start si usa da tastiera.
+
+<Figure src={start} width="wide" alt="Il nuovo menu Start di Vela 0.2 aperto sul desktop: barra di ricerca per app, impostazioni e finestre, griglia delle app fissate, lista Tutte le app con l'indice alfabetico a destra e, in basso, scorciatoie a Impostazioni, File e spegnimento." caption="Il nuovo menu Start di Vela 0.2: ricerca, app fissate, lista alfabetica e accesso rapido alle cartelle e a Settings." />
+
+- **Taskbar su qualsiasi lato e piena di dettagli utili.** Ora la barra delle applicazioni può stare in basso, in alto, a sinistra o a destra (*Settings → Personalizzazione → Barra delle applicazioni*). Filtra le finestre per desktop e monitor, apre anteprime al clic navigabili da tastiera e aggiunge `Super+1–9`, indicatori di attenzione, badge e stato di avanzamento delle app, trascinamento per fissare o portare in primo piano e un cassetto della tray configurabile icona per icona. Si possono anche scegliere formato e contenuti dell'orologio (data, secondi, 12 o 24 ore, contatore notifiche), l'icona del pulsante Start (vela, logo della distribuzione o immagine) e nascondere le app fissate o le icone sul desktop.
+- **Menu contestuali puliti.** Addio a «Mostra altre opzioni»: le voci aggiunte dalle app (i menu di servizio KDE) stanno direttamente nel menu principale, e da *Settings → Personalizzazione → Menu contestuale* potete nascondere quelle che non usate, menu per menu. Arrivano icone monocromatiche, l'azione per spostare una finestra su un altro desktop dal menu finestra, e spariscono *Esegui* (`Win+R`) e alcune voci ereditate da strumenti KDE che spesso non erano installati.
+
+<Figure src={contextMenu} alt="Il menu contestuale del desktop in Vela 0.2: View, Sort by, Refresh, New, Display settings, Personalize, Open in Terminal e View Disk Usage Statistics, una voce aggiunta da un'app, tutto nello stesso menu con icone monocromatiche." caption="Il menu contestuale del desktop: un solo menu, senza «Mostra altre opzioni», con le voci delle app già pronte." />
+
+## Tastiera, scorciatoie e uso di tutti i giorni
+
+È una delle aree in cui usare Vela tutto il giorno si è fatto sentire di più:
+
+- **Una sezione *Tastiera* in Settings**, divisa in *Layout*, *Digitazione* e *Scorciatoie personalizzate*. Aggiungere un layout mostra tutti quelli presenti sul sistema — inclusi EurKEY, APL, alfabeto fonetico e regole XKB personali — cercabili per nome, lingua o paese, fino a quattro layout attivi. Prima di aggiungerne uno (o su quelli già aggiunti), Settings disegna la tastiera (ISO, ANSI, JIS o ABNT2) con i caratteri di ogni livello e vi lascia provarlo in un campo di testo, dead keys e Compose inclusi, senza cambiare il layout in uso. Vela non eredita più il layout dalle impostazioni di KDE.
+- **Digitazione, Caps Lock e Num Lock.** Si può rimappare Caps Lock (Ctrl, Esc, Backspace o disattivato), scegliere un tasto Compose, scambiare Ctrl e Alt o Alt e Win, forzare il tastierino numerico a scrivere sempre cifre e decidere lo stato di Num Lock all'avvio (acceso, spento o come alla fine dell'ultima sessione). Caps Lock e Num Lock sono ora condivisi tra tutte le tastiere e non si disattivano cambiando layout; la schermata di blocco avvisa quando Caps Lock è attivo, c'è un indicatore a schermo opzionale, e potete disattivare l'apertura di Start con il solo tasto Win mantenendo attive tutte le scorciatoie `Win+...`.
+- **Scorciatoie personalizzate e modificatori esatti.** Da *Settings → Tastiera → Scorciatoie personalizzate* potete creare le vostre combinazioni per aprire app, eseguire comandi o aprire file e link. I modificatori ora vengono riconosciuti in modo esatto — così `Win+Shift+E` e `Win+Shift+L` restano liberi per le app — le lettere seguono il layout attivo (anche AZERTY, russo o greco) e `Stamp` da solo apre lo strumento di cattura.
+- **Multi-monitor più sensato.** Start, impostazioni rapide, centro notifiche, Visualizzazione attività, appunti, Alt+Tab, indicatore del volume e avvisi di Caps Lock ora si aprono sul monitor su cui state lavorando (quello della finestra attiva, o del puntatore), non sempre sul principale. Inoltre la disposizione degli schermi evita sovrapposizioni e richiude i vuoti quando scollegate un monitor.
+- **Portatili e batteria.** Chiudere il coperchio con un monitor esterno collegato spegne il pannello integrato e lo ripristina alla riapertura (lasciando la sospensione alla policy di `logind`). L'icona batteria mostra finalmente il livello reale invece di sembrare sempre quasi piena, *Settings → Sistema → Energia* indica «Carica completa» a batteria carica, e arrivano gli avvisi di batteria scarica o critica sia per il PC sia per le periferiche come mouse, tastiera e cuffie.
+- **Terminale predefinito e condivisione schermo.** *Settings → App → App predefinite* permette di scegliere il terminale da usare per `Super+Invio` e per gli aggiornamenti, con `xdg-terminal-exec` incluso. Quando un'app condivide o registra lo schermo, la taskbar mostra quale app sta catturando cosa e attiva automaticamente *Non disturbare* per le notifiche ordinarie (lasciando passare quelle critiche; si può spegnere da *Settings → Sistema → Notifiche*). E con un clic destro su una notifica la chiudete al volo.
+- **Portoghese brasiliano.** Oltre a inglese e italiano, tutta l'interfaccia di Vela (shell, Files, Settings, schermata di blocco e finestra di autorizzazione) ora parla portoghese brasiliano, grazie a `@arthurlozano`.
+
+## Sotto il cofano: Vulkan, meno memoria e sicurezza
+
+C'è stato anche parecchio lavoro invisibile, ma che si sente mentre si usa il computer:
+
+- **La shell ora usa Vulkan.** Anche la shell disegna con Vulkan, come il [compositor](/blog/own-renderer/), invece di OpenGL, senza toccare le impostazioni grafiche ereditate dalle app che lanciate.
+- **Meno memoria per la shell.** Le immagini negli appunti tengono un'anteprima dimensionata per lo schermo, le immagini grandi delle notifiche vengono ridimensionate, icone della tray e pannelli nascosti occupano meno, e un pannello rimasto nascosto per 10 secondi restituisce la sua memoria grafica. La cronologia degli appunti conserva anche posizione di scorrimento e selezione quando la lista cambia.
+- **Sicurezza per Snap e compositor.** Le app Snap in modalità `strict` e `devmode` ora stanno dietro lo stesso confine di sicurezza delle app Flatpak: non possono usare privilegi di sessione (cattura schermo, appunti, finestre, monitor o socket comandi) passando dal normale socket Wayland, mentre gli snap `classic` restano non sandboxati. Un'app non può più bloccare la sessione passando percorsi o file anomali come icona della finestra, le notifiche filtrano il markup e rifiutano immagini malformate, e solo i veri programmi di autenticazione possono stare sopra le finestre a schermo intero.
+- **Rifiniture grafiche e di stabilità.** Titoli delle finestre più curati (niente più code tagliate sulle lettere come la «j» iniziale, e movimento al pixel con il ridimensionamento frazionario), dithering più fine sui pannelli scuri sfocati, icone colorate corrette in Files e sul desktop con Breeze alle dimensioni intermedie, e diverse correzioni tra schermata di blocco e IPC.
+- **Vela Report quando serve davvero.** Se Vela si riprende da un crash, una notifica propone subito di aprire una segnalazione con orario e categoria già compilati. *Vela Report* ora è raggiungibile anche da *Settings → Sistema → Informazioni*, aggiunge nuove categorie (Schermo, Audio, Bluetooth, Condivisione schermo), permette di includere gli stack trace dopo una conferma separata e prepara già il testo da incollare su GitHub.
+
+## Macchine virtuali, distribuzioni e requisiti
+
+- **Macchine virtuali sperimentali con Venus.** Da questa release si può provare Vela in una VM QEMU/KVM usando `virtio-gpu` e Vulkan Venus, senza GPU passthrough: la GPU resta a disposizione dell'host. È un supporto ancora sperimentale — verificato su una guest Fedora 44 KDE — ma è il modo più semplice per fare un giro su Vela senza toccare la propria installazione ([guida alle VM](https://github.com/vela-desktop/vela/blob/main/docs/virtual-machines.md)).
+- **Pacchetti per Arch, Fedora 44 e 45, Ubuntu 26.10.** I pacchetti Fedora e Ubuntu ora portano con sé anche i backend dei portali necessari, così finestre di scelta file nelle app sandboxate, screenshot e condivisione schermo funzionano subito dopo un'installazione normale.
+- **CPU `x86-64-v3`.** Dalla 0.2 i pacchetti ufficiali richiedono una CPU `x86-64-v3` (AVX2, FMA e BMI1/2 — indicativamente CPU dal 2017 in avanti, ma conta il set di istruzioni, non l'anno). La sessione controlla il requisito prima di avviarsi e si ferma con un messaggio chiaro nel log invece di andare in crash ([dettagli](https://github.com/vela-desktop/vela/blob/main/docs/hardware.md#cpu-baseline-x86-64-v3)).
+
+Sull'hardware, il quadro si allarga pian piano: sviluppo Vela tutti i giorni su una Radeon RX 9070 XT, i test GPU girano su NVIDIA RTX prima di ogni release, e ora girano anche su una GPU Intel in CI sperimentale. Sui portatili abbiamo fatto diversi passi avanti anche grazie al grande aiuto di testing di @juan-giovanolli, ma il consiglio resta lo stesso della 0.1: usatela pure, tenendo un altro desktop pronto nella schermata di login per i giorni storti.
+
+<Aside title="Cosa serve">
+  Arch Linux e derivate (CachyOS, EndeavourOS), Fedora 44 e 45 o Ubuntu 26.10, con una CPU `x86-64-v3`. Una GPU il cui driver offra Vulkan 1.4 insieme alle funzioni DRM e dma-buf usate dal renderer: AMD o Intel con Mesa 25.0 o più recente, NVIDIA con il driver proprietario 570 o più recente, oppure NVK. PipeWire e WirePlumber per l'audio. La [copertura hardware](https://github.com/vela-desktop/vela/blob/main/docs/hardware.md) dice esattamente cosa è stato verificato e dove.
+</Aside>
+
+## Come aggiornare o installare
+
+<Aside title="Se state aggiornando da Vela 0.1.x" tone="caution">
+L'updater incluso nelle versioni 0.1.0, 0.1.1 e 0.1.2 cerca soltanto le prerelease, quindi non vedrà la 0.2.0 né da Settings né con `vela-update`. Serve un aggiornamento manuale, una sola volta, da un clone aggiornato del repository (in una cartella che non contenga già una directory `vela`):
+
+```sh
+git clone --branch v0.2.0 https://github.com/vela-desktop/vela.git
+sh vela/packaging/vela-update --channel beta
+```
+
+Verifica comunque il pacchetto con Cosign prima di installarlo. Da qui in poi gli aggiornamenti torneranno ad apparire normalmente in *Settings → Sistema → Aggiornamenti* ([dettagli](https://github.com/vela-desktop/vela/blob/v0.2.0/docs/release-channels.md#updating-older-beta-installations)).
+</Aside>
+
+Per una **nuova installazione** sul canale Beta, installate Cosign seguendo i passaggi per la vostra distribuzione nella [guida all'installazione](/install/), poi lanciate gli stessi due comandi qui sopra e scegliete **Vela** nella schermata di login.
+
+In *Settings → Sistema → Aggiornamenti* ora potete anche scegliere ogni quanto controllare (da 6 ore a 7 giorni), vedere quando avverrà il prossimo controllo e, durante l'aggiornamento, leggere la ricetta del pacchetto prima che venga installato.
+
+L'elenco completo di tutte le modifiche è nelle [note di rilascio di Vela 0.2.0](/releases/0.2.0/).
+
+## Cosa arriva dopo, e grazie
+
+Dopo eventuali correzioni della 0.2 (`0.2.x`), con la **0.3** torniamo a quello che avevamo spostato: **touch, penna, tastiera su schermo e metodi di input** (fcitx5, IBus). Anche l'**HDR sperimentale** è candidato per la 0.3, ma le due cose sono indipendenti e l'HDR potrebbe arrivare più avanti. Il resto è nella [roadmap](https://github.com/vela-desktop/vela/blob/main/docs/roadmap.md).
+
+Un grazie sincero a chi ha lavorato a questa release — `@Lowell137`, `@Madvith-d`, `@iotserver24` e `@arthurlozano` — e a tutte le persone che in questo mese hanno provato Vela, segnalato bug e proposto idee su [Discord](https://discord.gg/3xu68uqkWt), [Matrix](https://matrix.to/#/#vela:velade.org) e [GitHub](https://github.com/vela-desktop/vela/issues).
+
+Se qualcosa non funziona come dovrebbe, lanciate `vela-report` (o apritelo da *Settings → Sistema → Informazioni*), controllate i file che include e allegate lo ZIP a una [issue su GitHub](https://github.com/vela-desktop/vela/issues).
+
+Vela è software libero, con licenza GPL-3.0-or-later. Provate la 0.2 e fatemi sapere come va!
