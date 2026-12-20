@@ -1,0 +1,126 @@
+---
+title: "Voglio che Vela usi più RAM"
+description: "Qualche riflessione sull'ossessione per la leggerezza nella community Linux e su cosa significhi davvero scrivere software efficiente."
+pubDate: 2026-12-20T17:45:00+01:00
+draft: true
+---
+
+import BarChart from '../../../components/mdx/BarChart.astro';
+import { idlePssMiB, latencyMs } from '../../blog/vela-ram/benchmarks';
+
+Devo ammettere una cosa. Quando ho scoperto che Vela consumava circa la metà della RAM di KDE Plasma, ero contentissimo.
+
+Quindi sì, nella fissazione di cui parlo nel sottotitolo ci sono dentro anch'io.
+
+Ma se domani scoprissi che usando un po' più di RAM posso rendere Vela sensibilmente più reattivo, che faccio? Ci rinuncio per continuare a vantarmi di quel 50% in meno?
+
+Oggi il consumo di RAM viene utilizzato come metrica per misurare quanto è efficiente un software. Ma non sono d'accordo. O meglio, dipende.
+
+Non ho analizzato bene come funziona Chrome, ma nessuno mi toglie dalla testa che un sito web di un giornale non dovrebbe occupare 450 MB in RAM. O che l'app di Discord non dovrebbe occupare 800 MB di RAM.
+
+Quindi capisco perfettamente chi storce il naso di fronte ad un software che consuma RAM. Il problema è più che altro *come* usi quella RAM.
+
+Pensate per esempio a chi fa quelle iper-ottimizzazioni su PC poco potenti, per esempio chi fa girare l'intero sistema operativo in RAM.
+
+C'è chi lo fa con Alpine: si può fare una live di Alpine in una pen drive, all'avvio si carica tutto il sistema in RAM (un sistema già con le proprie app installate) e così si può anche alleggerire il portatile rimuovendo il disco originale. Si può fare anche su PC con 4 GB di RAM, e anche con CPU Atom, che sono famigerate per la loro lentezza, si ottengono prestazioni soddisfacenti, soprattutto se prima il sistema era limitato da un disco molto lento.
+
+Chiaro che questo si può fare con Alpine e labwc, per esempio, che sono entrambe soluzioni molto leggere. In teoria, su PC moderni con più RAM si può fare lo stesso anche con CachyOS e Vela o Plasma. Ma rimane una soluzione estrema, con dei contro, e poi non serve: le CPU moderne sono molto più veloci, così come gli SSD.
+
+Però pensateci un attimo. Uno sceglie Alpine e labwc per risparmiare più RAM possibile e poi cosa ci fa con la RAM che ha risparmiato? Ci carica un intero sistema operativo.
+
+## Cosa ci farei con la RAM in più?
+
+Mettiamo che sul monitor nuovo abbia impostato la scala al 150%. Apro le impostazioni dello schermo, la porto al 125%, chiudo Settings e apro il browser. Dopo trenta secondi mi viene il dubbio che si leggesse meglio prima. E riapro Settings.
+
+Ecco, una prova che farei volentieri è tenere in vita per un po' il processo di Settings dopo che ho chiuso la finestra, con i controlli dell'ultima pagina già pronti. Alla riapertura dovrei aggiornare i dati dei monitor, ma mi risparmierei il lavoro di ricostruire tutta l'interfaccia. Se nel frattempo la RAM dovesse servire ad altro, Vela potrebbe tranquillamente chiudere il processo.
+
+Ne varrebbe la pena? Per scoprirlo proverei a fare la stessa cosa con e senza questa modifica. Misurerei quanta RAM rimane occupata a finestra chiusa e quanto tempo passa dal clic su *Impostazioni schermo* al momento in cui **posso cambiare di nuovo la scala**. Se vedo la finestra prima ma devo aspettare lo stesso per usarla, cosa ci ho guadagnato?
+
+## Torniamo a quel 50%
+
+I benchmark che ho fatto finora rispondono a una domanda diversa. Quanto consumano Vela e Plasma mentre fanno le stesse cose?
+
+Nella prima bozza di questo articolo mi ero segnato circa 330 MiB di RAM per Vela, più o meno la metà di Plasma. Erano le prime prove con la [suite di benchmark della PR #109](https://github.com/vela-desktop/vela/pull/109), ancora in sviluppo. Ormai avrete capito che Plasma è il mio riferimento, ma ha un ecosistema molto più sviluppato. Mi aspetto che anche Vela consumi più RAM man mano che aggiungeremo funzionalità.
+
+Nelle **prove preliminari del 20 dicembre 2026**, fatte in macchina virtuale, la differenza a riposo è del **67,3%**. Vela 111,2 MiB, Plasma 340,1 MiB.
+
+<BarChart
+  title="Memoria dei processi della sessione di test"
+  unit="MiB"
+  decimals={1}
+  series={['Vela', 'KDE Plasma']}
+  data={[{ label: 'PSS a riposo', values: idlePssMiB }]}
+  caption="In questa prova la PSS di Vela è inferiore del 67,3%."
+  source="Vela Performance Lab, campagna A′ in VM, tre ripetizioni."
+/>
+
+Prima 330 e adesso 111? Occhio a cosa stiamo contando. Qui ho misurato la PSS dei soli processi della sessione di test, compreso il programma che prende le misure. La PSS ripartisce il peso della memoria condivisa tra i processi che la usano. Da questi numeri non posso dedurre di aver risparmiato 219 MiB.
+
+*Per queste prove ho usato Fedora 45 su QEMU/KVM, a 1080p e 60 Hz, su un host con una Radeon RX 9070 XT. Vela usava Vulkan con Venus, Plasma OpenGL ES con VirGL. Le prove su hardware nativo sono ancora da fare.*
+
+Vela ha usato anche meno CPU in tutte e quattro le prove (a riposo, operazioni sulle finestre, animazione e un'applicazione Qt), tra il 18% e il 62% circa in meno rispetto a Plasma.
+
+Prendete questi numeri per quello che sono: dati preliminari, non ancora confermati. Il programma che prende le misure pesa parecchio. A riposo è suo più dell'80% del tempo CPU misurato, sia con Vela che con Plasma. Prima di leggere questi valori come il consumo del solo desktop, per la CPU come per la memoria, devo separare il costo della misura.
+
+Quindi è anche più reattivo? Qui ho misurato il tempo tra l'input e la presentazione del fotogramma dal punto di vista del client.
+
+<BarChart
+  title="Dall'input alla presentazione del fotogramma a 60 Hz"
+  unit="ms"
+  better="lower"
+  decimals={1}
+  series={['Vela', 'KDE Plasma']}
+  data={[
+    { label: 'Senza carico · mediana (−22%)', values: latencyMs.idleP50 },
+    { label: 'Senza carico · 95° percentile (+7%)', values: latencyMs.idleP95 },
+    { label: 'App lenta, sincronizzazione esplicita · 95° percentile (−24%)', values: latencyMs.explicitP95 },
+    { label: 'App lenta, sincronizzazione implicita · 95° percentile (−13%)', values: latencyMs.implicitP95 },
+    { label: 'Contesa sulla GPU · 95° percentile (+20%)', values: latencyMs.contentionP95 },
+  ]}
+  caption="Tra parentesi, la differenza di Vela rispetto a Plasma. Un valore positivo indica una latenza maggiore."
+  source="Vela Performance Lab, campagne A/B in VM. Stime arrotondate dai punti medi degli intervalli mediani."
+/>
+
+Guardate le prime due righe. Stessa prova, senza carico. Se guardo la mediana, Vela risponde in 9 ms e Plasma in 11,5. Se guardo il tempo entro cui arriva il 95% delle risposte, l'ordine si inverte. Vela impiega 17,5 ms e Plasma 16,3.
+
+Con un'app lenta il 95° percentile è più basso per Vela sia con sincronizzazione esplicita che implicita. Quando più programmi si contendono la GPU, invece, è più basso per Plasma.
+
+Sono i risultati che prenderei più con le pinze. Stiamo misurando la reattività in una macchina virtuale, dove Vela passava per Venus e Plasma per VirGL, due strade verso la GPU molto diverse. Per misurare la latenza che percepite davanti a un monitor fisico servirebbe un'altra prova. Per me sono comunque risultati molto incoraggianti.
+
+E pensate a quante volte ci facciamo un'idea di un intero desktop da una sola riga di un monitor di sistema.
+
+## Quanta RAM vorrei che usasse Vela?
+
+Immaginate due versioni di Vela. Una occupa 300 MiB di RAM, l'altra 1 GiB. Fanno esattamente le stesse cose, ma la seconda è sensibilmente più reattiva. Quale scegliereste?
+
+Io la seconda, senza esitazioni.
+
+E dove metto il limite? **Quando la RAM che si tiene Vela inizia a penalizzare le altre applicazioni.**
+
+Facciamo un esempio piccolo piccolo. Faccio uno screenshot in 4K e lo copio negli appunti. Quando apro la cronologia mi basta un'immagine grande quanto un francobollo per riconoscerlo. Quando lo incollo, però, lo rivoglio in 4K. Per questo [Vela tiene in memoria il PNG originale e un'anteprima](https://github.com/vela-desktop/vela/blob/5a91e170911464efdb6fb3e4bf1a8c17c81c4d31/shell/src/clipboard.cpp#L276-L290) già pronta da mostrare.
+
+Fin qui è quello che fa già oggi. Ora immaginate che io apra una scena di Blender talmente pesante che comincio a stare stretto con i miei 32 GB di RAM. Di cosa potrei fare a meno? Dell'anteprima, per esempio. Magari riaprirò la cronologia domani e a quel punto Vela potrà ricavarla di nuovo dal PNG. A Blender quella RAM serve adesso.
+
+Con un'anteprima sola, ovviamente, ci faccio ben poco. Vorrei che Vela applicasse lo stesso ragionamento a tutte le sue cache, tenendosi più cose già pronte quando c'è RAM in abbondanza e liberando per prime quelle che costano poco da ricostruire quando la memoria scarseggia. E vorrei che lo facesse di default. Figuriamoci se ogni volta che apro Blender devo andare nelle impostazioni di Vela a dirgli quanta RAM può usare.
+
+E già che ho tirato in ballo Blender, se un rendering ci mettesse 21 minuti invece di 20, di quel 5% in più probabilmente non mi accorgerei nemmeno. Se per quei 20 minuti ogni volta che sposto una finestra va tutto a scatti, me ne accorgo eccome.
+
+È una cosa che apprezzo anche di CachyOS, la distro che uso tutti i giorni, che di default configura il kernel per privilegiare la reattività del desktop. Anche in Vela vorrei dare la precedenza alla fluidità del desktop durante il rendering, di default. Poi, se preferite finire il rendering un minuto prima, vorrei che poteste scegliere voi.
+
+Tornando alla RAM, i 300 MiB e il GiB di prima me li sono inventati. Ma la cosa che mi piacerebbe è che **poteste vedere entrambi i numeri sullo stesso PC, nella stessa sessione di Vela**, magari a dieci minuti di distanza.
+
+Ora, se su un forum Linux mi chiedete quanta RAM consuma Vela, quale dei due numeri vi do?
+
+Probabilmente entrambi.
+
+All'inizio dell'articolo vi ho detto che ero contento di aver visto Vela consumare circa la metà della RAM di Plasma. E lo sono ancora.
+
+Ma sapete cosa mi farebbe ancora più piacere? Se un giorno qualcuno aprisse un'issue su GitHub per chiedermi una cosa del genere.
+
+> Ho notato che quando apro Blender e carico una scena molto pesante, il consumo di RAM di Vela diminuisce. È normale?
+
+E io potessi rispondergli semplicemente di sì.
+
+Quando ho scritto sulla [homepage di Vela](/) *«Efficiency through architecture, not austerity»*, intendevo anche questo.
+
+E poi, scusate, **perché abbiamo comprato tutta questa RAM, se il nostro obiettivo è tenerla vuota?**
