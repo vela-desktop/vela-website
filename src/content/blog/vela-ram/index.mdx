@@ -1,0 +1,128 @@
+---
+title: "I want Vela to use more RAM"
+description: "A few thoughts on the Linux community’s obsession with lightweight software and what it really means to write efficient software."
+pubDate: 2026-12-20T17:45:00+01:00
+draft: false
+tags: ["Engineering", "Daily use"]
+writtenIn: it
+---
+
+import BarChart from '../../../components/mdx/BarChart.astro';
+import { idlePssMiB, latencyMs } from './benchmarks';
+
+I have a confession to make. When I found out that Vela used about half as much RAM as KDE Plasma, I was thrilled.
+
+So yes, I share the obsession I mentioned in the subtitle.
+
+But say I find out tomorrow that I can make Vela noticeably more responsive by using a little more RAM. Do I pass that up just so I can keep bragging about using 50% less?
+
+These days people use RAM consumption to measure how efficient a piece of software is. I disagree. Or rather, it depends.
+
+I haven’t looked closely at how Chrome works, but nobody’s going to convince me that a newspaper’s website should take up 450 MB of RAM. Or that the Discord app should take up 800 MB.
+
+So I completely understand why people raise an eyebrow at software that eats up RAM. The issue is really *how* you use that RAM.
+
+Think of the lengths people go to when they’re trying to squeeze every last bit of performance out of underpowered PCs. Some even run the whole operating system in RAM.
+
+Some people do this with Alpine. You can put a live Alpine system on a USB stick and load the whole thing into RAM at boot, with all your apps already installed. You can even shave some weight off your laptop by taking out the original drive. It works on a PC with 4 GB of RAM, and even a notoriously slow Atom CPU can deliver decent performance, especially if a very slow drive was holding the system back.
+
+Of course, you can pull this off with Alpine and labwc, for instance, because both are very lightweight. In theory, on a modern PC with more RAM you could do the same thing with CachyOS and Vela or Plasma. But it’s still an extreme solution with its drawbacks, and there’s no need for it anyway. Modern CPUs are much faster, and so are modern SSDs.
+
+But think about it for a second. You pick Alpine and labwc to save as much RAM as possible, and then what do you do with all that RAM you’ve saved? You load an entire operating system into it.
+
+## What would I do with the extra RAM?
+
+Say I’ve set the scaling on my new monitor to 150%. I open Display settings, change it to 125%, close Settings and open my browser. Thirty seconds later I’m already wondering whether the text was easier to read before. So I open Settings again.
+
+One experiment I’d love to try is keeping the Settings process alive for a little while after I close the window, with the controls on the last page ready to go. When I reopen it, I’d have to refresh the monitor information, but I’d save the work of rebuilding the whole interface. If something else needed the RAM in the meantime, Vela could just shut the process down.
+
+Would it be worth it? I’d try the same thing with and without that change. I’d measure how much RAM Settings holds on to with the window closed and how long it takes from clicking *Display settings* until **I can actually change the scale again**. If the window appears sooner but I have to wait just as long to use it, what have I gained?
+
+## Back to that 50%
+
+The benchmarks I’ve run so far answer a different question. How many resources do Vela and Plasma use when they’re doing the same things?
+
+In my first draft of this post I’d jotted down about 330 MiB of RAM for Vela, roughly half what Plasma used. Those were early tests with the [benchmark suite in PR #109](https://github.com/vela-desktop/vela/pull/109), which is still a work in progress. By now you’ve probably figured out that Plasma is my point of reference, but it has a much more mature ecosystem. I expect Vela’s RAM usage to grow as we add features too.
+
+In the **preliminary tests we ran on December 20, 2026** in a virtual machine, the difference at idle was **67.3%**. Vela used 111.2 MiB and Plasma 340.1 MiB.
+
+<BarChart
+  title="Memory used by the test session’s processes"
+  unit="MiB"
+  decimals={1}
+  series={['Vela', 'KDE Plasma']}
+  data={[{ label: 'Idle PSS', values: idlePssMiB }]}
+  caption="Vela’s PSS was 67.3% lower in this test."
+  source="Vela Performance Lab, campaign A′ in a VM, three repeats."
+/>
+
+First 330 and now 111? Watch what we’re counting. Here I measured the PSS of just the processes in the test session, including the program taking the measurements. PSS divides the cost of shared memory among the processes that use it. I can’t conclude from those numbers that I’ve saved 219 MiB.
+
+*For these tests I used a Fedora 45 virtual machine on QEMU/KVM at 1080p and 60 Hz, on a host with a Radeon RX 9070 XT. Vela used Vulkan with Venus and Plasma used OpenGL ES with VirGL. We still have to run the tests on native hardware.*
+
+Vela also used less CPU in all four tests (idle, window operations, animation and a Qt application), roughly 18% to 62% less than Plasma.
+
+Take these numbers for what they are: preliminary data that hasn’t been confirmed yet. The program taking the measurements weighs quite a bit. At idle it accounts for more than 80% of the measured CPU time, with both Vela and Plasma. Before I can read these values as what the desktop alone uses, for CPU as well as memory, I have to separate out the cost of measuring.
+
+So is it more responsive too? Here I measured the time between input and frame presentation from the client’s point of view.
+
+<BarChart
+  title="Time from input to frame presentation at 60 Hz"
+  unit="ms"
+  better="lower"
+  decimals={1}
+  series={['Vela', 'KDE Plasma']}
+  data={[
+    { label: 'No load · median (−22%)', values: latencyMs.idleP50 },
+    { label: 'No load · 95th percentile (+7%)', values: latencyMs.idleP95 },
+    { label: 'Slow app, explicit sync · 95th percentile (−24%)', values: latencyMs.explicitP95 },
+    { label: 'Slow app, implicit sync · 95th percentile (−13%)', values: latencyMs.implicitP95 },
+    { label: 'GPU contention · 95th percentile (+20%)', values: latencyMs.contentionP95 },
+  ]}
+  caption="Percentages in parentheses show the difference for Vela relative to Plasma. A positive value means higher latency."
+  source="Vela Performance Lab, A/B campaigns in a VM. Rounded estimates from median interval midpoints."
+/>
+
+Look at the first two rows. Same test, no load. The median response time is 9 ms for Vela and 11.5 ms for Plasma. If I look at how long it takes for 95% of responses to arrive, the order flips. Vela takes 17.5 ms and Plasma 16.3.
+
+With a slow app, Vela has a lower 95th percentile with both explicit and implicit sync. When several programs compete for the GPU, Plasma has the lower 95th percentile.
+
+These are the results I’d take with the biggest pinch of salt. We’re measuring responsiveness inside a virtual machine, where Vela went through Venus and Plasma through VirGL, two very different paths to the GPU. Measuring the latency you perceive in front of a physical monitor would take a different test. I still find these results very encouraging.
+
+And think how often we form an opinion of an entire desktop from a single line in a system monitor.
+
+## How much RAM would I like Vela to use?
+
+Imagine two versions of Vela. One takes up 300 MiB of RAM, the other 1 GiB. They do exactly the same things, but the second one is noticeably more responsive. Which would you choose?
+
+I’d take the second one in a heartbeat.
+
+And where do I draw the line? **When the RAM Vela holds on to starts slowing down other applications.**
+
+Here’s a small example. I take a 4K screenshot and copy it to the clipboard. When I open the clipboard history, a picture the size of a postage stamp is enough for me to recognise it. When I paste it, though, I want it back in 4K. That’s why [Vela keeps the original PNG and a ready-to-display preview in memory](https://github.com/vela-desktop/vela/blob/5a91e170911464efdb6fb3e4bf1a8c17c81c4d31/shell/src/clipboard.cpp#L276-L290).
+
+That’s what Vela does today. Now imagine I open a Blender scene so big that my 32 GB of RAM start to feel a bit tight. What could I do without? The preview, for one. I might not open the clipboard history again until tomorrow, and Vela could make another preview from the PNG then. Blender needs that RAM now.
+
+Obviously, one preview won’t get me very far. I’d like Vela to apply the same reasoning to all its caches, keeping more things ready when there’s plenty of RAM and letting go of the cheapest ones to rebuild first when memory runs low. And I’d like that to be the default. Imagine having to go into Vela’s settings every time I open Blender to tell Vela how much RAM it can use.
+
+And since I brought up Blender, if a render took 21 minutes instead of 20, I probably wouldn’t even notice the extra 5%. If everything stuttered every time I moved a window for those 20 minutes, you bet I’d notice.
+
+That’s something I also appreciate about CachyOS, the distro I use every day, which tunes its kernel to favour desktop responsiveness by default. In Vela too, I’d like to give priority to keeping the desktop smooth during a render by default. And if you’d prefer to finish the render a minute earlier, I’d like you to have that choice.
+
+Back to RAM. I made up those figures of 300 MiB and 1 GiB. But what I’d love is for **you to see both numbers on the same PC, in the same Vela session**, maybe ten minutes apart.
+
+Now, if you ask me on a Linux forum how much RAM Vela uses, which number do I give you?
+
+Probably both.
+
+At the start of this post I told you I was happy to see Vela using about half as much RAM as Plasma. I still am.
+
+But you know what would make me even happier? If one day someone opened an issue on GitHub asking me something like this.
+
+> I’ve noticed that when I open Blender and load a really heavy scene, Vela’s RAM usage goes down. Is that normal?
+
+And I could just say yes.
+
+That’s part of what I meant when I wrote *“Efficiency through architecture, not austerity”* on [Vela’s homepage](/).
+
+And really, **why did we buy all this RAM if our goal is to keep it empty?**
