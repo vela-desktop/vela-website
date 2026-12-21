@@ -61,6 +61,13 @@ export const SUPPORT = {
 
 export const DISTROS = [...SUPPORT.arch, SUPPORT.fedora, SUPPORT.ubuntu];
 
+// Keep the outer pipeline's exit status, even on shells without pipefail.
+// Only loopback development servers should ever offer a local installer.
+export function installCommand(page: URL): string {
+  const local = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname);
+  return `bash -o pipefail -c 'curl -fsSL ${local ? page.origin : SITE.url}/install.sh | bash'`;
+}
+
 /**
  * The Cosign release Install tells Fedora and Ubuntu users to install, with
  * the SHA-256 of each package from its cosign_checksums.txt. vela-update

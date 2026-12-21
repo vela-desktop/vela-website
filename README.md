@@ -12,6 +12,8 @@ Requires Node.js 22.12 or newer.
 npm install
 npm run dev          # http://localhost:4321, drafts included
 npm run build        # type-check and build to dist/ (drafts excluded)
+bash scripts/test-install.sh  # offline tests of the built installer
+node scripts/test-install-page.mjs  # check the commands readers copy
 npm run preview      # serve dist/ locally
 ```
 
@@ -20,6 +22,15 @@ the notes written on GitHub) and the latest Beta release on *Install* are read f
 GitHub API at build time (`src/lib/vela.ts`). Without network access the build
 still succeeds and those parts point to GitHub instead; set `GITHUB_TOKEN` to
 raise the API rate limit.
+
+Astro generates `/install.sh` from `src/lib/install.sh`. The command on Install
+and the homepage points at the local script in `npm run dev` on loopback.
+Static builds, including `npm run preview`, show the production command.
+The installer asks for Beta or Experimental before making changes. Both
+the installer and manual steps use the same release tag and Cosign checksums
+for Beta. When GitHub is unavailable at build time, the v0.2.0 updater still
+finds the latest Beta at install time. Experimental starts from `main`.
+The tests simulate the package managers, downloads and updater without sudo.
 
 ## Writing for the journal
 

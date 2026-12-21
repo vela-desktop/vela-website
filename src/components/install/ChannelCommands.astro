@@ -1,0 +1,21 @@
+---
+// Keep each Copy action limited to the selected channel.
+import { Code } from 'astro:components';
+import { LINKS } from '../../consts';
+import { betaUpdaterTag } from '../../lib/vela';
+
+interface Props {
+  channel: 'beta' | 'experimental';
+  before?: string[];
+}
+
+const { channel, before = [] } = Astro.props;
+const ref = channel === 'beta' ? `--depth 1 --revision refs/tags/${await betaUpdaterTag()}` : '--branch main';
+const lines = [
+  ...before,
+  `git clone ${ref} ${LINKS.repo}.git`,
+  `sh vela/packaging/vela-update --channel ${channel}`,
+];
+---
+
+<Code code={lines.join(' &&\n')} lang="sh" theme="css-variables" />

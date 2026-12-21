@@ -1,0 +1,86 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  format: string;
+}
+
+const { id, name, format } = Astro.props;
+---
+
+<details class="distro" id={id}>
+  <summary>
+    <span>{name}</span>
+    <span class="distro__format">{format}</span>
+  </summary>
+  <div class="distro__steps"><slot /></div>
+</details>
+
+<script>
+  // Keep old links to distributions (and headings inside them) useful.
+  function showLinkedSteps() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest<HTMLDetailsElement>('details.distro');
+    if (target && section && !section.open) {
+      section.open = true;
+      target.scrollIntoView();
+    }
+  }
+  showLinkedSteps();
+  window.addEventListener('hashchange', showLinkedSteps);
+</script>
+
+<style>
+  .distro {
+    min-width: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.02);
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .distro + .distro {
+    margin-top: 0.75rem;
+  }
+
+  summary {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 1.15rem;
+    font: 600 var(--step-0)/1.35 var(--font-body);
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    border-radius: inherit;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: rgb(255 255 255 / 0.04); }
+  summary:focus-visible { outline: 2px solid var(--accent); }
+  summary::after {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid var(--teal);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  details[open] summary::after { transform: rotate(225deg); }
+
+  .distro__format {
+    margin-left: auto;
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .distro__steps {
+    border-top: 1px solid var(--line);
+    padding: 1.15rem;
+    font-size: 0.95em;
+  }
+
+  .distro__steps > :global(* + *) { margin-top: 1em; }
+  .distro__steps > :global(h3:first-child) { margin-top: 0; }
+</style>
