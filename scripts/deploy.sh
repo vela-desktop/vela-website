@@ -26,6 +26,11 @@ fi
 
 test -f dist/index.html || { echo "dist/ is missing or incomplete; run the build first." >&2; exit 1; }
 
+# The timer publishes independently of CI. Check the files we are about to
+# upload, including a prebuilt dist/ supplied with SKIP_BUILD=1.
+bash scripts/test-install.sh
+node scripts/test-install-page.mjs
+
 release="$(date -u +%Y%m%dT%H%M%SZ)"
 echo "Uploading release $release to $DEPLOY_HOST:$DEPLOY_PATH"
 

@@ -46,6 +46,11 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
+      - name: Test the installer and the commands on Install offline
+        run: |
+          bash scripts/test-install.sh
+          node scripts/test-install-page.mjs
+
       - name: Check links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

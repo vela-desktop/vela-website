@@ -107,6 +107,8 @@ CI); the VM never needs Node.
 ```sh
 npm ci
 npm run build        # type-checks, then writes the site to dist/
+bash scripts/test-install.sh
+node scripts/test-install-page.mjs
 ```
 
 `dist/` is the complete website. `npm run preview` serves it locally at
@@ -126,8 +128,12 @@ npm run build        # type-checks, then writes the site to dist/
 DEPLOY_HOST=deploy@<VM_IP> scripts/deploy.sh
 ```
 
-It runs `npm ci --ignore-scripts` and `npm run build`, uploads `dist/` to a new release directory
-with `rsync` (unchanged files are hard-linked to the previous release), then
+It runs `npm ci --ignore-scripts` and `npm run build`, then tests the built
+installer and the commands on the Install page offline. A failed check stops
+the deploy before upload. These checks also run with `SKIP_BUILD=1`.
+
+The script uploads `dist/` to a new release directory with `rsync`
+(unchanged files are hard-linked to the previous release), then
 switches `current` with an atomic rename. Visitors never see a half-uploaded site,
 and Apache needs no reload. The five most recent releases are kept.
 
@@ -237,6 +243,8 @@ and each failure. To announce an entry again, delete its lines from
 
 ### By hand
 
+Run both offline checks from section 2 against the exact `dist/` you plan to upload.
+
 ```sh
 release=$(date -u +%Y%m%dT%H%M%SZ)
 rsync -az --delete dist/ deploy@<VM_IP>:/var/www/velade.org/releases/$release/
@@ -303,8 +311,14 @@ curl -sI https://velade.org/blog              # 301 → /blog/
 curl -sI https://www.velade.org/              # 301 → https://velade.org/
 curl -sI https://velade.org/missing/          # 404 (the designed 404 page)
 curl -sI https://velade.org/rss.xml           # 200, application/rss+xml
+curl -sI https://velade.org/install.sh        # 200, text/plain, Cache-Control: no-cache
 curl -sI https://velade.org/sitemap-index.xml # 200
 ```
+
+The **Read the script** link relies on the server serving `/install.sh` as
+`text/plain` with revalidation. On an existing server, install the updated
+Apache virtual host from section 1 or the Nginx configuration in the
+appendix and reload it. Deploying `dist/` alone does not update those rules.
 
 Before HTTPS works, you can test the VM directly from the LAN (this must show the Vela homepage, not another site):
 

@@ -4,99 +4,111 @@ title: "Install Vela"
 seoTitle: "Install Vela, a modern Linux desktop environment"
 description: "Try Vela in a window on your current desktop, or install it and pick it at the login screen."
 label: "Get started"
-updated: 2026-12-01
+updated: 2026-12-21
 ---
 
 import Aside from '../components/mdx/Aside.astro';
 import LatestBeta from '../components/LatestBeta.astro';
-import DistroPicker from '../components/install/DistroPicker.astro';
-import BetaCommands from '../components/install/BetaCommands.astro';
+import QuickInstall from '../components/install/QuickInstall.astro';
+import DistroSteps from '../components/install/DistroSteps.astro';
+import ChannelCommands from '../components/install/ChannelCommands.astro';
 import CosignCommands from '../components/install/CosignCommands.astro';
-import { COSIGN, SUPPORT, LINKS } from '../consts';
+import { COSIGN, DISTROS, LINKS, SUPPORT, listOf } from '../consts';
 
-Vela is beta software. You can use it every day, and every release passes the full GPU test suites on AMD and NVIDIA before it's published, but it isn't a stable release yet, and it hasn't been tested on every GPU and driver. Read this page before installing. It takes five minutes, and it can save you an evening.
+## Quick install
 
 <Aside title="Before you start" tone="caution">
-  Keep a working desktop session, or at least a TTY, that you can fall back to. Installing Vela doesn't replace your current desktop: it adds a new session to the login screen, next to the ones you already have.
+  Vela is in beta. Check the [requirements](#what-you-need) and keep a working desktop or TTY available. Vela adds a session alongside your current desktop.
 </Aside>
 
-## What you need
+On {listOf(DISTROS, 'or')}, run this in a terminal as your regular user. Choose **1** for Beta or **2** for Experimental. On Ubuntu, enable *universe* first.
 
-- **A GPU with {SUPPORT.vulkan}.** {SUPPORT.drivers}.
-- **An {SUPPORT.cpu} CPU** ({SUPPORT.cpuDetail}). From Vela 0.2, the packages need it, and the session checks it before starting. What counts is the instruction set, not the CPU's age, and it's independent of the GPU: <a href={LINKS.cpuBaseline}>the details</a>.
-- **A login screen that lists Wayland sessions**, such as SDDM or Plasma Login.
-- **The usual Linux services** for the features that need them: NetworkManager for Wi‑Fi, BlueZ for Bluetooth, PipeWire and WirePlumber for sound, UDisks2 for drives, xdg-desktop-portal for screen sharing, and Xwayland for X11 apps and games.
+<QuickInstall />
 
-Vela is developed and tested daily on an AMD Radeon RX 9070 XT with Mesa/RADV. NVIDIA, Intel, NVK, virtual machines and hybrid-GPU laptops are supported paths, but have had less testing. The <a href={LINKS.hardware}>hardware coverage</a> page lists exactly what has been verified and where.
+The installer checks your CPU and kernel, then asks before using `sudo`. Switching channels replaces your Vela package and may take you back to an older version. Type `switch` only if you want to make that change.
 
-## Pick your distribution
-
-<DistroPicker />
-
-Only want a look first? [Try it in a window](#try-it-without-logging-out) inside your current desktop: nothing is installed, but you build it from source.
+When installation finishes, [choose **Vela** at login](#first-login).
 
 ## Beta or Experimental
 
-`vela-update` installs Vela on Arch, {SUPPORT.fedora} and {SUPPORT.ubuntu} as a native package, and keeps it updated. It offers two channels:
-
-- **Beta**, the `vela` package, is the one to pick. It installs the newest numbered [release](https://github.com/vela-desktop/vela/releases): prebuilt, signed, and verified with Cosign before it's installed. If a package can't be verified, `vela-update` stops without installing anything.
-- **Experimental**, the `vela-git` package, follows the latest commit on `main`, and `vela-update` builds it on your machine. It gets every change as soon as it lands, and every regression too.
-
-The commands below install the Beta. They clone Vela at its latest release, so the `vela-update` that checks every signature is the released one too; Git will say the checkout is a "detached HEAD", which is expected. Without `--channel beta`, the first installation is Experimental. After that, the installed package decides the channel, and *Settings → System → Updates* can switch it.
+- **Beta** (`vela`, recommended) installs the latest numbered [release](/releases/). The updater checks its SHA-256 checksum and verifies the build's signed provenance with Cosign before installation.
+- **Experimental** (`vela-git`) follows development on `main` by default. Expect frequent changes and occasional regressions. On Arch and Fedora, the updater can use a verified CI package if you have Cosign and an authenticated GitHub CLI. Otherwise it builds locally, as it always does on Ubuntu.
 
 <LatestBeta more="changes" />
 
-## Arch Linux, CachyOS, EndeavourOS
+## What you need
 
-Run:
+- **An {SUPPORT.cpu} CPU** ({SUPPORT.cpuDetail}). The <a href={LINKS.cpuBaseline}>CPU requirements</a> depend on the instruction set.
+- **A GPU with {SUPPORT.vulkan}** and DRM and dma-buf support. {SUPPORT.drivers}.
+- **Linux 6.5 or newer** and **Python 3.13 or newer**. For the quick installer you also need Bash, `curl` and `sudo`.
+- **A login screen that lists Wayland sessions**, such as SDDM or Plasma Login.
+- **PipeWire and WirePlumber** for sound. NetworkManager handles Wi-Fi, BlueZ handles Bluetooth, UDisks2 manages drives, the desktop portals enable screen sharing and Xwayland runs X11 apps.
 
-<BetaCommands before={['sudo pacman -S --needed git curl base-devel cosign']} />
+Vela is tested daily on an AMD Radeon RX 9070 XT with Mesa/RADV. Release tests also run on NVIDIA. Intel and virtual machines have more limited coverage. NVK and hybrid GPU setups still need dedicated testing. See the <a href={LINKS.hardware}>hardware coverage</a> for details.
 
-`vela-update` handles the first installation too. It downloads the release's `vela` package, checks its SHA-256 checksum and its signed build provenance with Cosign, and installs it with pacman. You don't need a GitHub account or the GitHub CLI.
+## Pick your distribution
 
-For Experimental, run `sh vela/packaging/vela-update` instead: it builds `vela-git` from the latest commit on `main`.
+For a manual install, open your distribution and follow **one** channel. Start in a folder without a `vela` directory. Beta uses the updater from a release tag, so Git may report a detached HEAD.
 
-## Fedora 44 and 45
+<DistroSteps id="arch-linux-cachyos-endeavouros" name={listOf(SUPPORT.arch)} format="pacman">
 
-On Fedora 44 and 45 (x86_64), Vela installs as a native `vela` RPM, built separately for each, with the same updater. The Beta can't be installed without Cosign, and Fedora 44 doesn't ship it in its repositories, so install the official Cosign {COSIGN.version} RPM from Sigstore first. The second line checks the download against the checksum Sigstore published, and stops if it doesn't match:
+### Beta on Arch
 
-<CosignCommands format="rpm" />
+<ChannelCommands channel="beta" before={['sudo pacman -S --needed git curl python util-linux cosign']} />
 
-Only get Cosign from the official Sigstore releases: Vela trusts it to check everything else. Then install Vela:
+### Experimental on Arch
 
-<BetaCommands before={['sudo dnf install git curl rpm-build dnf5-plugins']} />
+<ChannelCommands channel="experimental" before={['sudo pacman -S --needed git curl python util-linux base-devel']} />
 
-<Aside title="Fedora support is new">
-  The RPMs are built and test-installed in fresh Fedora 44 and 45 containers before every release, but they've had little testing on real hardware so far. Fedora 45 RPMs start with Vela 0.1.2: on Fedora 45, `vela-update` can't install or go back to an earlier release. Other Fedora releases, other DNF-based distributions and the immutable variants, such as Silverblue and Kinoite, aren't supported by the installer. There you can [build from source](#other-distributions).
-</Aside>
+</DistroSteps>
+
+<DistroSteps id="fedora-44-and-45" name={SUPPORT.fedora} format="RPM">
+
+Only regular Fedora 44 and 45 installations are supported. For Silverblue, Kinoite and other immutable variants, see [other distributions](#other-distributions). Testing on physical Fedora machines is still limited.
+
+### Beta on Fedora
+
+If you need Cosign, install Sigstore's official {COSIGN.version} RPM. The checksum must match before DNF installs it.
+
+<CosignCommands format="rpm" before={['sudo dnf install curl']} />
+
+Install Vela. Cosign verifies the RPM's build provenance. The RPM has no OpenPGP signature, so systems that require one for local packages cannot use this installer.
+
+<ChannelCommands channel="beta" before={['sudo dnf install git curl python3 util-linux']} />
+
+### Experimental on Fedora
+
+<ChannelCommands channel="experimental" before={['sudo dnf install git curl python3 util-linux rpm-build dnf5-plugins']} />
 
 ### After upgrading from Fedora 44 to 45
 
-A `vela-update` installed from a Fedora 44 RPM may refuse Fedora 45 before it can fetch the new package. Run the updater from a fresh checkout of Vela instead, once, with the channel you already have:
+If the old updater refuses Fedora 45, run the steps above for your **current** channel from a fresh folder. Fedora 45 packages start at Vela 0.1.2. Never install a Fedora 44 RPM on Fedora 45.
 
-```sh
-git clone https://github.com/vela-desktop/vela.git vela-fedora-45
-sh vela-fedora-45/packaging/vela-update --channel beta           # if you have vela (Beta)
-sh vela-fedora-45/packaging/vela-update --channel experimental   # if you have vela-git (Experimental)
-```
+</DistroSteps>
 
-Run only the line for your package. Never install a Fedora 44 RPM on Fedora 45.
+<DistroSteps id="ubuntu-2610" name={SUPPORT.ubuntu} format="DEB">
 
-## Ubuntu 26.10
+Enable *universe* before installing. Only {SUPPORT.ubuntu} is supported, and testing on physical machines is still limited.
 
-On {SUPPORT.ubuntu}, Vela installs as a native `vela` DEB, again with `vela-update`. Enable the *universe* repository first. The Beta needs Cosign here too; install the official Cosign {COSIGN.version} DEB from Sigstore, checked against its published checksum:
+### Beta on Ubuntu
 
-<CosignCommands format="deb" before={['sudo apt update', 'sudo apt install git ca-certificates curl python3 sudo']} />
+If you need Cosign, install Sigstore's official {COSIGN.version} DEB. The checksum must match before APT installs it.
 
-Then install Vela:
+<CosignCommands format="deb" before={['sudo apt-get update', 'sudo apt-get install ca-certificates curl']} />
 
-<BetaCommands />
+Then install Vela.
 
-On Ubuntu, Experimental always builds Vela on your machine: `vela-update` installs the build dependencies with APT, compiles the selected commit, and installs the result as a DEB. It takes a while; `--jobs` sets how many parallel jobs the build uses.
+<ChannelCommands channel="beta" before={['sudo apt-get update', 'sudo apt-get install git ca-certificates curl python3 util-linux']} />
 
-<Aside title="Ubuntu support is the newest">
-  CI builds the DEB and test-installs it in a fresh {SUPPORT.ubuntu} container, and it has been tried in a virtual machine with GPU passthrough, but real hardware hasn't been tested much yet. Other Ubuntu releases aren't supported.
-</Aside>
+### Experimental on Ubuntu
+
+The updater installs build dependencies with APT and builds a local DEB. This may take a while.
+
+<ChannelCommands channel="experimental" before={['sudo apt-get update', 'sudo apt-get install git ca-certificates curl python3 util-linux']} />
+
+</DistroSteps>
+
+For another distribution, [build Vela from source](#other-distributions).
 
 ## First login
 
@@ -113,30 +125,31 @@ Log out, pick **Vela** on the login screen, and log in. A few things to know:
 <Aside title="Updating from Vela 0.1.x">
   The updater in Vela 0.1.0, 0.1.1 and 0.1.2 doesn't see 0.2 or later releases, so neither Settings nor `vela-update` will offer them. Update once from a fresh checkout of Vela, in a folder without a `vela` directory; it still verifies the package before installing it:
 
-  <BetaCommands />
+  <ChannelCommands channel="beta" />
 
   After that, updates appear in Settings as usual.
 </Aside>
 
-From a terminal, it's the same command:
+Check for an update without installing it.
 
 ```sh
-vela-update            # update if something new is available
-vela-update --check    # only check, and list the changes
+vela-update --check
 ```
 
-On the Beta, `--force` reinstalls the current release, and `--tag=v0.x.y` goes back to an earlier one: a newer Beta is never replaced by an older one without it. On Experimental, `--build` always builds locally, `--jobs 2` builds with fewer parallel jobs, and `--branch` or `--commit` install a branch or an exact commit, for that run only. The [installation guide](https://github.com/vela-desktop/vela/blob/main/docs/installation.md#updating-selecting-revisions-and-rollback) explains every option, along with test builds and troubleshooting.
-
-The last three packages of each channel stay in `~/.cache/vela-update/packages/`. If an update goes wrong, reinstall the previous one. Pick one exact file, never all of them at once:
+Install the update on your current channel.
 
 ```sh
-# Arch
-sudo pacman -U ~/.cache/vela-update/packages/<package>.pkg.tar.zst
-# Fedora
-sudo dnf install ~/.cache/vela-update/packages/<package>.x86_64.rpm
-# Ubuntu
-sudo apt-get install --allow-downgrades --reinstall ~/.cache/vela-update/packages/<package>_amd64.deb
+vela-update
 ```
+
+### Rollback
+
+Use the updater to select a version. Files in the package cache can change after verification, so avoid installing them directly.
+
+- **Beta** — Use `vela-update --channel beta --tag=v0.x.y --force` with the exact tag from [Releases](/releases/).
+- **Experimental** — Use `vela-update --channel experimental --commit SHA --force` with the commit you want. On the next normal update, Vela follows the default branch again.
+
+On Experimental, `--build` always builds locally, `--jobs 2` limits the build to two parallel jobs and `--branch` selects a branch for one run. The [installation guide](https://github.com/vela-desktop/vela/blob/main/docs/installation.md#updating-selecting-revisions-and-rollback) covers revisions, retries and troubleshooting.
 
 ## If something goes wrong
 
@@ -146,25 +159,27 @@ Every report helps, especially from hardware other than the development machine.
 
 ## Try it without logging out
 
-The safest first look: build Vela and run it in a window inside your current Wayland desktop, like a virtual monitor. Nothing is installed.
+Build Vela and run it in a window inside your current Wayland desktop. This leaves your login sessions unchanged. Install the [build dependencies](#other-distributions) first.
 
 ```sh
-git clone https://github.com/vela-desktop/vela.git
-cd vela
-cmake -B build -G Ninja
-cmake --build build
+git clone https://github.com/vela-desktop/vela.git &&
+cd vela &&
+cmake -B build -G Ninja &&
+cmake --build build &&
 sh scripts/run-nested.sh
 ```
 
-You'll need the build dependencies listed under [Other distributions](#other-distributions) below, or the [lists for every distribution](https://github.com/vela-desktop/vela/blob/main/docs/development.md#distribution-dependencies) in the developer guide. Your host desktop keeps the Super key, so in nested mode many shortcuts also work with Alt; the [shortcut reference](https://github.com/vela-desktop/vela/blob/main/docs/shortcuts.md) lists them.
+Your host desktop keeps the Super key, so in nested mode many shortcuts also work with Alt; the [shortcut reference](https://github.com/vela-desktop/vela/blob/main/docs/shortcuts.md) lists them.
 
 A nested session is great for exploring, but it can't tell you whether Vela works with your monitor and driver directly. For that, you need a real session.
 
 ## Other distributions
 
-Other distributions will be supported in the future. Until then, you can build Vela from source on any distribution that ships {SUPPORT.wlroots}, although it isn't officially supported there yet, and there's no updater: you rebuild by hand. You need CMake 3.22 or newer, Ninja, a C17 and C++20 compiler, {SUPPORT.wlroots}, Qt 6.7 or newer with its Linguist tools, LayerShellQt, Vulkan headers and loader, `glslc`, GBM, libdrm, FreeType, HarfBuzz, Fontconfig, PAM and Python 3.13 or newer. librsvg is optional: it draws app icons in the title bar.
+On other distributions you can build Vela from source if they ship {SUPPORT.wlroots}. Rebuild by hand for updates. Check the [dependency lists by distribution](https://github.com/vela-desktop/vela/blob/main/docs/development.md#distribution-dependencies) first. You need CMake 3.22 or newer, Ninja, a C17 and C++20 compiler, {SUPPORT.wlroots}, Qt 6.7 or newer with its Linguist tools, LayerShellQt, Vulkan headers and loader, `glslc`, GBM, libdrm, FreeType, HarfBuzz, Fontconfig, PAM and Python 3.13 or newer. librsvg is optional: it draws app icons in the title bar.
 
-On other **Fedora** releases, for example:
+Install the runtime dependencies separately. Screenshots and screen sharing need `xdg-desktop-portal` and `xdg-desktop-portal-wlr`. For file pickers, install `xdg-desktop-portal-gtk` as well.
+
+For other **Fedora** releases, start with these packages.
 
 ```sh
 sudo dnf install git cmake ninja-build gcc gcc-c++ pkgconf-pkg-config \
@@ -176,7 +191,7 @@ sudo dnf install git cmake ninja-build gcc gcc-c++ pkgconf-pkg-config \
     fontconfig-devel pam-devel polkit-devel librsvg2-devel cairo-devel \
     zlib-devel gtest-devel python3 python3-numpy python3-pillow shared-mime-info \
     pipewire-devel wireplumber-devel pipewire pipewire-utils wireplumber \
-    systemd-devel xdg-utils
+    systemd-devel xdg-utils xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
 ```
 
 The developer guide also has the package list for [openSUSE Tumbleweed](https://github.com/vela-desktop/vela/blob/main/docs/development.md#distribution-dependencies). That one is experimental: it isn't checked by CI yet.
@@ -184,10 +199,10 @@ The developer guide also has the package list for [openSUSE Tumbleweed](https://
 Then build and install:
 
 ```sh
-git clone https://github.com/vela-desktop/vela.git
-cd vela
-cmake -B build -G Ninja
-cmake --build build
+git clone https://github.com/vela-desktop/vela.git &&
+cd vela &&
+cmake -B build -G Ninja &&
+cmake --build build &&
 sudo cmake --install build
 ```
 

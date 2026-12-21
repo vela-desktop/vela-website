@@ -7,7 +7,7 @@
 // return null or an empty list, and the pages point to GitHub instead.
 // GITHUB_TOKEN, when set (as in CI), raises the rate limit.
 
-import { LINKS, SUPPORT } from '../consts';
+import { SUPPORT } from '../consts';
 
 const API = 'https://api.github.com/repos/vela-desktop/vela';
 
@@ -74,6 +74,24 @@ interface GitHubRelease {
   assets: { name: string; size: number }[];
 }
 
+// Follow vela-update-beta's page size and limit. A partial list could select
+// an obsolete updater, so fall back to the offline build on any failed page.
+async function releasePages(): Promise<GitHubRelease[]> {
+  const all: GitHubRelease[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const batch = await get<GitHubRelease[]>(`/releases?per_page=100&page=${page}`);
+    if (!Array.isArray(batch) || batch.length > 100) return [];
+    all.push(...batch);
+    if (batch.length < 100) return all;
+  }
+  console.warn('[vela] Release discovery exceeded 100 pages. Building without release data.');
+  return [];
+}
+
+// All valid tags have the same v0.x.y shape. Compare the digit groups
+// numerically so 0.10.0 beats 0.9.9 even if a backport was published later.
+const versionOrder = new Intl.Collator('en', { numeric: true });
+
 // Release assets of the Beta channel (the `vela` package), by distribution.
 const PACKAGES = [
   { label: 'Arch Linux package', name: /^vela-\d[^/]*-x86_64\.pkg\.tar\.zst$/ },
@@ -84,17 +102,17 @@ const PACKAGES = [
 ];
 
 /**
- * Vela's numbered releases (tags v0.x.y), newest first, each with the
+ * Vela's numbered releases (tags v0.x.y), highest version first, each with the
  * packages it published. Drafts and other tags are left out.
  */
 export async function releases(): Promise<Release[]> {
-  const list = await get<GitHubRelease[]>('/releases?per_page=100');
   const found: Release[] = [];
-  for (const release of list ?? []) {
+  for (const release of await releasePages()) {
+    if (release?.draft || typeof release?.tag_name !== 'string') continue;
     const version = release.tag_name.match(/^v(0\.\d+\.\d+)$/)?.[1];
-    if (release.draft || !version) continue;
+    if (!version) continue;
     const packages = PACKAGES.flatMap(({ label, name }) => {
-      const asset = release.assets.find((asset) => name.test(asset.name));
+      const asset = release.assets?.find((asset) => name.test(asset.name));
       return asset ? [{ label, size: asset.size }] : [];
     });
     found.push({
@@ -107,12 +125,12 @@ export async function releases(): Promise<Release[]> {
       notes: release.body ?? '',
     });
   }
-  return found.sort((a, b) => b.published.valueOf() - a.published.valueOf());
+  return found.sort((a, b) => versionOrder.compare(b.version, a.version));
 }
 
-/** The newest numbered Beta release, as installed by `vela-update --channel beta`. */
+/** The updater selects the highest published numbered tag before looking up its assets. */
 export async function latestBeta(): Promise<BetaRelease | null> {
-  return (await releases()).find((release) => release.packages.length > 0) ?? null;
+  return (await releases())[0] ?? null;
 }
 
 interface GitHubCommit {
@@ -182,11 +200,7 @@ export function formatStars(count: number): string {
   return `${thousands < 10 ? Math.floor(thousands * 10) / 10 : Math.floor(thousands)}k`;
 }
 
-/**
- * `git clone` of Vela at its latest Beta release, so that the vela-update it
- * runs is the released one; of main when the build couldn't read the release.
- */
-export async function cloneCommand(): Promise<string> {
-  const release = await latestBeta();
-  return release ? `git clone --branch ${release.tag} ${LINKS.repo}.git` : `git clone ${LINKS.repo}.git`;
+/** Even offline, bootstrap from a released updater that can find newer Betas. */
+export async function betaUpdaterTag(): Promise<string> {
+  return (await latestBeta())?.tag ?? 'v0.2.0';
 }
