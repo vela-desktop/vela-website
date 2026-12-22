@@ -186,11 +186,11 @@ by another account could not be pruned by the service.
 
 ### Announcing new entries on Discord and Matrix
 
-After every check, the timer also runs `scripts/announce.mjs`. It reads the feeds
-of the live site (`current/rss.xml` and `current/it/rss.xml`, so every link
-already works), and posts each journal entry it hasn't announced yet: the title,
-the description and the link, with the Italian version alongside when there is
-one. What was announced is kept per channel in `/var/lib/velade/announced`.
+After every check, the timer also runs `scripts/announce.mjs`. It reads the live
+English feed (`current/rss.xml`) and posts the title, description and link for
+each new entry. Discord announcements start with `@everyone`. Matrix receives
+a regular notice. The script tracks delivery per channel in
+`/var/lib/velade/announced`.
 
 - The first run records the entries that already exist and posts nothing, so
   the back catalogue is never announced. Entries published more than 14 days
@@ -198,9 +198,8 @@ one. What was announced is kept per channel in `/var/lib/velade/announced`.
 - A channel that fails (the network, an expired token) is tried again on the
   next run, two minutes later, without posting twice to the other. A failure
   never stops a deploy.
-- Drafts aren't in the feeds, so they're never announced. Neither is a
-  translation published after its original: the original was announced
-  already.
+- Drafts and translations are absent from the English feed, so neither
+  triggers an announcement.
 - A channel without its settings is skipped, and set up later it starts from
   then on, without the entries it missed.
 
