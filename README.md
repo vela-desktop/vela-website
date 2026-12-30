@@ -28,8 +28,12 @@ and the homepage points at the local script in `npm run dev` on loopback.
 Static builds, including `npm run preview`, show the production command.
 The installer asks for Beta or Experimental before making changes. Both
 the installer and manual steps use the same release tag and Cosign checksums
-for Beta. When GitHub is unavailable at build time, the v0.2.0 updater still
-finds the latest Beta at install time. Experimental starts from `main`.
+for Beta on supported distributions. When GitHub is unavailable at build time,
+the v0.2.0 updater still finds the latest Beta at install time. Experimental
+starts from `main`. On unsupported distributions, the user must type an
+available target before any changes. Both channels then use the updater from
+`main` because older tags lack `--allow-unsupported`. Beta still verifies the
+signed release package.
 The tests simulate the package managers, downloads and updater without sudo.
 
 ## Writing for the journal

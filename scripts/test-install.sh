@@ -22,6 +22,7 @@ tool=${0##*/}
 case $tool in
   uname) if [[ $1 == -r ]]; then echo "$KERNEL"; else echo "$ARCH"; fi; exit ;;
   pacman|rpm|dpkg-query)
+    if [[ $tool == rpm && $1 == --eval ]]; then echo "$FEDORA_RELEASE"; exit; fi
     [[ ${!#} == "$INSTALLED" ]] || exit 1
     if [[ $tool == dpkg-query ]]; then echo 'install ok installed'; else echo "$INSTALLED 0.2.0"; fi
     exit ;;
@@ -43,7 +44,7 @@ case $tool in
 esac
 MOCK
 chmod +x mock
-for tool in sudo curl git sha256sum sh uname python3 pacman rpm dpkg-query; do
+for tool in sudo curl git sha256sum sh uname python3 pacman rpm dnf dpkg-query apt-get; do
   ln -s ../mock "bin/$tool"
 done
 
@@ -59,12 +60,24 @@ run() {
   rm -f bin/cosign
   if [[ ${cosign:-} == installed ]]; then ln -s ../mock bin/cosign; fi
   # Bash must stop after installing, even with more input on the terminal.
-  printf '%b\nexit 97\n' "$input" > tty
+  if [[ $input == EOF ]]; then
+    : > ./tty
+  else
+    printf '%b\nexit 97\n' "$input" > ./tty
+  fi
   : > log
   cat install.sh | env -i HOME="$tmp" PATH="$tmp/bin" TMPDIR="$tmp/work" TEST_UID="${uid:-1000}" \
+    TERM=xterm FEDORA_RELEASE="${release:-}" \
     ARCH="${arch:-x86_64}" KERNEL="${kernel:-6.12.0}" INSTALLED="${installed:-}" FAIL="${fail:-}" \
     "$BASH" > output 2>&1 || status=$?
   [[ -z $(ls -A work) ]]
+  local family=${target:-$1}
+  if [[ -n ${target:-} ]]; then
+    grep -Fq 'WARNING: Unsupported distribution' output
+    grep -Fq 'at your own risk' output
+    [[ $(<output) != *$'\033['* ]]  # redirected diagnostics are plain text
+    [[ $input != EOF || $(<output) != *'Vela installer on '* ]]
+  fi
   case $3 in
     reject) [[ $status != 0 && ! -s log ]]; return ;;
     quit) [[ $status == 0 && ! -s log ]]; return ;;
@@ -80,19 +93,23 @@ run() {
   (( status == 0 ))
   grep -Fq ' https://github.com/vela-desktop/vela.git ' log
   [[ $(grep -c '^sh ' log) == 1 ]]
-  grep -q "^sh .*packaging/vela-update --channel $3$" log
-  case $1 in
+  grep -q "^sh .*packaging/vela-update --channel $3${target:+ --allow-unsupported=$target}$" log
+  case $family in
     fedora) grep -q '^sudo dnf install ' log ;;
     ubuntu) grep -q '^sudo apt-get install ' log ;;
     *) grep -q '^sudo pacman -S --needed ' log ;;
   esac
   if [[ $3 == beta ]]; then
-    grep -Eq '^git clone .*--revision refs/tags/v0\.[0-9]+\.[0-9]+ ' log
+    if [[ -n ${target:-} ]]; then
+      grep -q '^git clone .*--depth 1 --branch main ' log
+    else
+      grep -Eq '^git clone .*--revision refs/tags/v0\.[0-9]+\.[0-9]+ ' log
+    fi
     grep -q '^cosign verify-blob-attestation ' log
     [[ $(<log) != *base-devel* && $(<log) != *rpm-build* ]]
     if [[ ${cosign:-} == installed ]]; then
       [[ $(<log) != *'curl '* ]]
-    elif [[ $1 == fedora || $1 == ubuntu ]]; then
+    elif [[ $family == fedora || $family == ubuntu ]]; then
       grep -q '^curl ' log
       grep -q '^sha256sum ' log
       grep -q '^sudo .*cosign' log
@@ -100,7 +117,7 @@ run() {
   else
     grep -q '^git clone .*--branch main ' log
     [[ $(<log) != *'curl '* && $(<log) != *cosign* ]]
-    case $1 in
+    case $family in
       fedora) grep -q 'rpm-build.*dnf5-plugins' log ;;
       ubuntu) ;;
       *) grep -q 'base-devel' log ;;
@@ -130,6 +147,31 @@ run arch '' experimental 'unknown\n2\nyes'
 run debian 13 reject
 run ubuntu 26.04 reject
 run fedora 43 reject
+# The target is a separate, one-time acknowledgement, before sudo or downloads.
+for reply in '\n' n yes invalid; do target=arch run unknown '' reject "$reply\n1\ny"; done
+target=arch run unknown '' reject EOF
+target=arch run unknown '' quit 'arch\nq'
+target=arch run unknown '' reject 'arch\n1\nn'
+for channel in beta experimental; do
+  target=arch run unknown '' "$channel" "arch\n$channel\ny"
+  target=ubuntu run debian 13 "$channel" "ubuntu\n$channel\ny"
+  target=fedora release=45 run derivative 1 "$channel" "fedora\n$channel\ny"
+done
+target=ubuntu run ubuntu 26.04 beta 'ubuntu\n1\ny'
+target=ubuntu run ubuntu 26.04 reject 'arch\n1\ny'
+target=fedora release=43 run fedora 43 reject 'fedora\n1\ny'
+target=fedora release=45 run fedora 43 experimental 'fedora\n1\n2\ny'
+target=fedora run derivative 45 experimental 'fedora\n1\n2\ny'
+target=arch installed=vela run unknown '' reject 'arch\n2\ny'
+target=arch installed=vela run unknown '' experimental 'arch\n2\nswitch'
+target=ubuntu fail=sha256sum run debian 13 failed 'ubuntu\n1\ny'
+target=arch cpu="${flags/avx2/}" run unknown '' reject 'arch\n1\ny'
+rm bin/apt-get
+target=ubuntu run debian 13 reject 'ubuntu\n1\ny'
+rm bin/pacman bin/dnf
+run unknown '' reject 'arch\n1\ny'
+grep -q 'No usable package manager' output
+for tool in pacman dnf apt-get; do ln -s ../mock "bin/$tool"; done
 arch=aarch64 run arch '' reject '' aarch64
 kernel=6.4.0 run arch '' reject '' 'old kernel'
 cpu="${flags/avx2/}" run arch '' reject '' 'one CPU without AVX2'
@@ -141,3 +183,4 @@ fail=sha256sum run ubuntu 26.10 failed
 for tool in curl sudo python3 git sh; do fail="$tool" run fedora 44 failed; done
 touch ostree-booted
 run fedora 45 reject '' ostree
+run derivative 45 reject 'fedora\n2\ny' ostree
