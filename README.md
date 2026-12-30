@@ -34,6 +34,19 @@ starts from `main`. On unsupported distributions, the user must type an
 available target before any changes. Both channels then use the updater from
 `main` because older tags lack `--allow-unsupported`. Beta still verifies the
 signed release package.
+
+Before any downloads or `sudo`, the installer checks for `vela` and `vela-git`
+in every available package database. It stops if another package manager
+owns either package or both channels are installed. Extra tools alone don't
+change the target. The installer checks again after confirmation and after
+cloning Vela. It passes the original package name (or `none`) in
+`VELA_EXPECTED_PACKAGE` so current updaters can check it under the update
+lock. Older tagged updaters lack this last check.
+
+On unsupported systems, repeat the choice for each update.
+For a rollback, run the updater from a current checkout of `main` with the
+same target and an explicit tag or commit.
+
 The tests simulate the package managers, downloads and updater without sudo.
 
 ## Writing for the journal

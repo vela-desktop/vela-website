@@ -67,19 +67,51 @@ choose_unsupported_target() {
 }
 
 installed() {
-    case "$target" in
-        fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-        ubuntu) [[ $(dpkg-query -W -f='${Status}' "$1" 2>/dev/null) == 'install ok installed' ]] ;;
-        # pacman -Q can also find a package that provides this name.
-        *) [[ $(pacman -Q "$1" 2>/dev/null) == "$1 "* ]] ;;
+    local db=$1 name=$2
+    # Match the package's own name. In particular, vela-git provides vela.
+    case "$db" in
+        pacman) pacman -Q "$name" 2>/dev/null |
+            awk -v name="$name" '$1 == name { found=1 } END { exit !found }' ;;
+        rpm) rpm -q --qf '%{NAME}\n' "$name" 2>/dev/null |
+            awk -v name="$name" '$0 == name { found=1 } END { exit !found }' ;;
+        dpkg-query) dpkg-query -W -f='${Package}\t${Status}\n' "$name" 2>/dev/null |
+            awk -F '\t' -v name="$name" '
+                $1 == name && $2 !~ / (not-installed|config-files)$/ { found=1 }
+                END { exit !found }' ;;
     esac
 }
 
+installed_package() {
+    local found='' db name
+    command -v "$manager" >/dev/null || fail "Cannot check installed packages without $manager."
+    # Query every available database, even if its installer is missing.
+    # A different target must never hide an existing channel from the prompt.
+    for db in pacman rpm dpkg-query; do
+        command -v "$db" >/dev/null || continue
+        for name in vela vela-git; do
+            installed "$db" "$name" || continue
+            [[ $db == "$manager" ]] ||
+                fail "$db already manages $name. Resolve the package family conflict before installing."
+            [[ -z $found ]] ||
+                fail "Both vela and vela-git are installed. Resolve the package conflict before installing."
+            found=$name
+        done
+    done
+    printf '%s' "$found"
+}
+
+check_package_unchanged() {
+    local found
+    found=$(installed_package)
+    [[ $found == "$previous" ]] || fail "The installed package changed. Run the installer again."
+}
+
 choose_channel() {
-    local current='' previous='' reply options='1/2/q'
-    if installed vela-git; then current=experimental; previous=vela-git
-    elif installed vela; then current=beta; previous=vela
-    fi
+    local current='' reply options='1/2/q'
+    case "$previous" in
+        vela) current=beta ;;
+        vela-git) current=experimental ;;
+    esac
 
     echo "Vela installer on ${PRETTY_NAME:-${ID:-unknown}}"
     echo "You need Vulkan 1.4. Keep a working desktop or TTY available."
@@ -171,7 +203,7 @@ main() {
     . /etc/os-release
     [[ ! -e /run/ostree-booted ]] || fail "This installer cannot modify an OSTree system."
 
-    local file='' checksum='' channel package manager target beta_available=yes
+    local file='' checksum='' channel package previous manager target beta_available=yes
     local -a override=()
     case "$ID:$VERSION_ID" in
         arch:*|cachyos:*|endeavouros:*) target=arch ;;
@@ -202,10 +234,11 @@ main() {
             ;;
     esac
 
-    command -v "$manager" >/dev/null || fail "Cannot check installed packages without $manager."
     command -v sudo >/dev/null || fail "Install sudo first."
     check_system
+    previous=$(installed_package)
     choose_channel
+    check_package_unchanged
 
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
@@ -226,8 +259,10 @@ main() {
         revision=(--branch main)
     fi
     git clone --progress "${revision[@]}" '@REPO@.git' "$work/vela"
+    # Older Beta tags cannot verify the expected package under the update lock.
+    check_package_unchanged
     echo "Starting vela-update for $channel. If the recipe opens in less, press q to continue."
-    sh "$work/vela/packaging/vela-update" --channel "$channel" "${override[@]}"
+    VELA_EXPECTED_PACKAGE="${previous:-none}" sh "$work/vela/packaging/vela-update" --channel "$channel" "${override[@]}"
 }
 
 # Read the entire function before calling it. Only prompts and the installer
